@@ -54,10 +54,10 @@ export function WonLostConfirmDialog({
           <div className="flex items-center gap-2">
             <div
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-md border',
+                'flex h-8 w-8 items-center justify-center rounded-sm border',
                 selectedOutcome === 'won'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-rose-200 bg-rose-50 text-rose-700'
+                  ? 'border-[#B9DBC6] bg-[#E8F5EC] text-[#175B34]'
+                  : 'border-[#E8B8B0] bg-[#FCECE9] text-[#A22B1E]'
               )}
             >
               {selectedOutcome === 'won' ? (
@@ -76,47 +76,41 @@ export function WonLostConfirmDialog({
         </DialogHeader>
 
         {initiatedByMcp && (
-          <div className="flex items-start gap-2 rounded-md border border-indigo-200/80 bg-indigo-50/60 px-3 py-2 text-xs text-indigo-900">
-            <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600" />
+          <div className="flex items-start gap-2 rounded-sm border border-primary/25 bg-accent px-3 py-2 text-xs text-accent-foreground">
+            <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
             <span>
               Requested via <strong>Claude Desktop (MCP)</strong> using unique deal ID{' '}
-              <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">{deal.id}</code>.
+              <code className="rounded-sm bg-card px-1 py-0.5 font-mono text-[11px]">{deal.id}</code>.
               No pipeline change is applied until you confirm.
             </span>
           </div>
         )}
 
-        <div className="rounded-lg border border-border bg-slate-50/70 p-3.5 space-y-3">
+        <div className="rounded-sm border border-border bg-background/70 p-3.5 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Agency
+              <p className="ledger-label">Agency</p>
+              <p className="font-display text-base font-medium text-foreground mt-0.5">
+                {deal.agencyName}
               </p>
-              <p className="text-sm font-semibold text-slate-900 mt-0.5">{deal.agencyName}</p>
-              <p className="text-xs text-slate-500 font-mono mt-0.5">{deal.id}</p>
+              <p className="text-xs text-muted-foreground font-mono mt-0.5">{deal.id}</p>
             </div>
             <div className="text-right">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Deal value
-              </p>
-              <p className="text-sm font-semibold text-slate-900 mt-0.5">
+              <p className="ledger-label">Deal value</p>
+              <p className="font-display text-base font-medium text-foreground mt-0.5 tabular-nums">
                 {formatCurrency(deal.value)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2 rounded-sm border border-border bg-card px-3 py-2.5">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-1">
-                Current stage
-              </p>
+              <p className="ledger-label mb-1">Current stage</p>
               <StageBadge stage={deal.stage} />
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="text-right">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-1">
-                Proposed new stage
-              </p>
+              <p className="ledger-label mb-1">Proposed new stage</p>
               <StageBadge stage={selectedOutcome as DealStage} />
             </div>
           </div>

@@ -16,9 +16,9 @@ function AppRoutes() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-600">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <p className="text-xs font-medium">Loading SalesPilot workspace…</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3 text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        <p className="font-mono text-xs tracking-wide">Restoring SalesPilot session…</p>
       </div>
     )
   }

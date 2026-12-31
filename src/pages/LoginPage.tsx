@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { AlertCircle, KeyRound, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowRight, KeyRound, Loader2 } from 'lucide-react'
 import { useCrm } from '@/context/CrmContext'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -49,128 +48,157 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-5">
-        {/* Brand header */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-card">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M4 18L10 6l4 7 6-9" />
-              <circle cx="20" cy="4" r="1.5" fill="currentColor" />
-            </svg>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background text-foreground">
+      {/* Left 7 columns: Deep Architectural Editorial Brand Folio */}
+      <section className="relative flex flex-col justify-between bg-rail text-rail-foreground px-6 py-10 sm:px-12 lg:col-span-7 lg:px-16 lg:py-14 border-b lg:border-b-0 lg:border-r border-rail-border">
+        <div className="flex items-center justify-between border-b border-rail-border pb-5">
+          <span className="font-display text-2xl font-medium tracking-[-0.02em]">
+            Sales<span className="italic font-normal text-[#A8D5C2]">Pilot</span>
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-rail-muted">
+            Agency Deal Desk · v1.0
+          </span>
+        </div>
+
+        <div className="my-12 lg:my-0 max-w-xl space-y-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8D5C2]">
+            B2B Agency Pipeline &amp; MCP Server
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-normal leading-[1.08] tracking-[-0.025em] text-rail-foreground">
+            Every agency pitch, follow-up, and AI brief —{' '}
+            <span className="italic text-[#A8D5C2]">kept in strict order.</span>
+          </h1>
+          <p className="text-sm text-rail-muted leading-relaxed max-w-md">
+            Built for managing partners and business development leads who want calm pipeline
+            discipline, verified call-note extraction, and controlled Claude Desktop MCP access.
+          </p>
+        </div>
+
+        {/* Architectural specification ledger */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-rail-border pt-6 text-xs">
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
+              01 · Hybrid Retrieval
+            </p>
+            <p className="text-rail-foreground/90 font-medium">PostgreSQL + pgvector</p>
+            <p className="text-[11px] text-rail-muted leading-relaxed">
+              Semantic deal &amp; call-note lookup with duplicate-name disambiguation.
+            </p>
           </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">SalesPilot CRM</h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Agency Deal Pipeline · Cerebras AI Extraction · Streamable HTTP MCP
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
+              02 · Verified AI Writes
+            </p>
+            <p className="text-rail-foreground/90 font-medium">Cerebras qwen-3.8-27b</p>
+            <p className="text-[11px] text-rail-muted leading-relaxed">
+              Schema-validated extraction staged for human review before save.
+            </p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
+              03 · Live Protocol
+            </p>
+            <p className="text-rail-foreground/90 font-medium">Streamable HTTP MCP</p>
+            <p className="text-[11px] text-rail-muted leading-relaxed">
+              SHA-256 Bearer tokens, per-tool switches, and audit trails.
             </p>
           </div>
         </div>
+      </section>
 
-        <Card className="shadow-card">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-base">Sign in to your workspace</CardTitle>
-            <CardDescription className="text-xs">
-              Authenticated with FastAPI JWT sessions backed by PostgreSQL + pgvector.
-            </CardDescription>
-          </CardHeader>
+      {/* Right 5 columns: Clean Archival Paper Sign-in Desk */}
+      <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-5 lg:px-14 bg-background">
+        <div className="mx-auto w-full max-w-sm space-y-8">
+          <div className="space-y-1.5">
+            <p className="ledger-label">Workspace Access</p>
+            <h2 className="font-display text-3xl font-normal tracking-[-0.02em] text-foreground">
+              Sign in to the desk
+            </h2>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Authenticated via FastAPI JWT sessions against your workspace ledger.
+            </p>
+          </div>
 
-          <CardContent className="space-y-4">
-            {errorMessage && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="login-email">Work email</Label>
-                <Input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ananya@salespilot.io"
-                  disabled={submitting}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="login-password">Password</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  disabled={submitting}
-                />
-              </div>
-
-              <Button type="submit" className="w-full" disabled={submitting}>
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Signing in…
-                  </>
-                ) : (
-                  <>
-                    <KeyRound className="h-4 w-4" />
-                    Sign in
-                  </>
-                )}
-              </Button>
-            </form>
-
-            {/* Demo quick-login card */}
-            <div className="rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                  Demo workspace credentials
-                </span>
-                <span className="rounded bg-white border border-indigo-200 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
-                  Admin role
-                </span>
-              </div>
-              <div className="space-y-1 font-mono text-[11px] text-slate-600">
-                <p>Email: {DEMO_EMAIL}</p>
-                <p>Password: {DEMO_PASSWORD}</p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full bg-white text-xs"
-                disabled={submitting}
-                onClick={handleDemoSignIn}
-              >
-                Sign in with demo account
-              </Button>
+          {errorMessage && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-sm border border-[#E8B8B0] border-l-[3px] border-l-destructive bg-[#FCECE9] px-3.5 py-2.5 text-xs text-[#8D2419]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <span>{errorMessage}</span>
             </div>
-          </CardContent>
-        </Card>
+          )}
 
-        <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          Human-in-the-loop confirmation enforced on AI writes &amp; Won/Lost stages
-        </p>
-      </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="login-email" className="ledger-label">
+                Work email
+              </Label>
+              <Input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ananya@salespilot.io"
+                disabled={submitting}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="login-password" className="ledger-label">
+                Password
+              </Label>
+              <Input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                disabled={submitting}
+              />
+            </div>
+
+            <Button type="submit" className="w-full h-10" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Authenticating…
+                </>
+              ) : (
+                <>
+                  <KeyRound className="h-4 w-4" />
+                  Sign in
+                </>
+              )}
+            </Button>
+          </form>
+
+          {/* Hairline-separated Demo Access block */}
+          <div className="border-t border-border pt-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="ledger-label">Seeded demo workspace</span>
+              <span className="font-mono text-[10.5px] text-primary">Admin · 25 deals</span>
+            </div>
+            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3 py-2.5 font-mono text-[11px] text-foreground/85 space-y-1">
+              <p>Email: {DEMO_EMAIL}</p>
+              <p>Pass: {DEMO_PASSWORD}</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full justify-between"
+              disabled={submitting}
+              onClick={handleDemoSignIn}
+            >
+              <span>Sign in with demo account</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

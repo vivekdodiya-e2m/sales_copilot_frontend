@@ -90,7 +90,7 @@ export function FollowUpReviewModal({
       <DialogContent className="sm:max-w-2xl max-h-[88vh] flex flex-col">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-primary/25 bg-accent text-primary">
               {source === 'mcp_claude' ? (
                 <Bot className="h-4 w-4" />
               ) : (
@@ -109,7 +109,7 @@ export function FollowUpReviewModal({
 
         <div className="flex-1 overflow-y-auto space-y-4 pr-1">
           {/* Guardrail & provenance notice */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/70 px-3 py-2 text-xs text-[#6E3E0B]">
             <span>
               <strong>Human review required:</strong> Neither the note nor follow-ups are persisted
               until you click <strong>Confirm and Save</strong>.
@@ -124,10 +124,10 @@ export function FollowUpReviewModal({
                   : 'Validated Fallback'}
               </Badge>
               {typeof latencyMs === 'number' && latencyMs > 0 && (
-                <span className="font-mono text-[10px] text-amber-800">{latencyMs}ms</span>
+                <span className="font-mono text-[10px] text-[#8A4F0F]">{latencyMs}ms</span>
               )}
               {typeof estimatedCostUsd === 'number' && estimatedCostUsd > 0 && (
-                <span className="font-mono text-[10px] text-amber-800">
+                <span className="font-mono text-[10px] text-[#8A4F0F]">
                   ${estimatedCostUsd.toFixed(5)}
                 </span>
               )}
@@ -135,17 +135,15 @@ export function FollowUpReviewModal({
           </div>
 
           {warning && (
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3 py-2 text-[11px] text-muted-foreground">
               {warning}
             </div>
           )}
 
           {/* Original note preview */}
-          <div className="rounded-md border border-border bg-slate-50/70 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-              Call note to be saved
-            </p>
-            <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+          <div className="rounded-sm border border-border bg-background/70 p-3">
+            <p className="ledger-label mb-1">Call note to be saved</p>
+            <p className="text-xs text-foreground/85 leading-relaxed whitespace-pre-wrap">
               {noteContent}
             </p>
           </div>
@@ -176,10 +174,10 @@ export function FollowUpReviewModal({
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className={`rounded-md border p-3 transition-colors ${
+                    className={`rounded-sm border p-3 transition-colors ${
                       item.included
-                        ? 'border-border bg-white'
-                        : 'border-slate-200/70 bg-slate-50/60 opacity-65'
+                        ? 'border-border bg-card'
+                        : 'border-border/60 bg-surface-recessed/50 opacity-65'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
