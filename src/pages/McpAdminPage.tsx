@@ -26,25 +26,9 @@ export function McpAdminPage() {
   const [activeTab, setActiveTab] = useState<string>('workflows')
   const [syncing, setSyncing] = useState(false)
 
-  // Live-sync staged assistant approvals on mount, window focus, and every 5s
+  // Immediately sync on mount (continuous 3s background sync runs globally in CrmProvider)
   useEffect(() => {
-    refreshMcpLive()
-    const onFocus = () => {
-      refreshMcpLive()
-    }
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') refreshMcpLive()
-    }
-    window.addEventListener('focus', onFocus)
-    document.addEventListener('visibilitychange', onVisibility)
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refreshMcpLive()
-    }, 5000)
-    return () => {
-      window.removeEventListener('focus', onFocus)
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.clearInterval(timer)
-    }
+    void refreshMcpLive()
   }, [refreshMcpLive])
 
   const handleManualSync = async () => {

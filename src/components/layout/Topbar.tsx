@@ -30,7 +30,17 @@ interface TopbarProps {
 
 export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const navigate = useNavigate()
-  const { user, deals, contacts, followUps, activities, mcpConfig, settings, logout } = useCrm()
+  const {
+    user,
+    deals,
+    contacts,
+    followUps,
+    activities,
+    mcpConfig,
+    pendingConfirmations,
+    settings,
+    logout,
+  } = useCrm()
   const { toast } = useToast()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -111,6 +121,8 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
     searchResults.contacts.length > 0 ||
     searchResults.followUps.length > 0
 
+  const livePendingCount = Math.max(pendingConfirmations.length, mcpConfig.pendingConfirmationsCount)
+
   const navLinks = [
     { to: '/pipeline', label: 'Pipeline' },
     {
@@ -124,7 +136,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
       to: '/mcp-admin',
       label: 'Integrations',
       dot: mcpConfig.status === 'connected',
-      badge: mcpConfig.pendingConfirmationsCount > 0 ? mcpConfig.pendingConfirmationsCount : undefined,
+      badge: livePendingCount > 0 ? livePendingCount : undefined,
       badgeTone: 'amber' as const,
     },
     { to: '/settings', label: 'Settings' },
