@@ -1,10 +1,10 @@
-# Architectural & Engineering Decisions — SalesPilot Frontend (`sales-copilot-frontend`)
+# Architectural & Engineering Decisions — SalesPilot Frontend (`sales_copilot_frontend`)
 
 ## 1. What I built (2-3 lines)
-SalesPilot Frontend is a responsive React 18 + TypeScript + Tailwind + Radix UI web application for the SalesPilot B2B agency CRM and MCP Admin Console. It connects exclusively via versioned REST APIs to the companion FastAPI backend (`sales-copilot-backend`), keeping all business logic, PostgreSQL persistence, Cerebras AI calls, and secrets off the client.
+SalesPilot Frontend is a responsive React 18 + TypeScript + Tailwind + Radix UI web application for the SalesPilot B2B agency CRM and MCP Admin Console. It connects exclusively via versioned REST APIs to the companion FastAPI backend ([`sales_copilot_backend`](https://github.com/vivekdodiya-e2m/sales_copilot_backend)), keeping all business logic, PostgreSQL persistence, Cerebras AI calls, and secrets off the client.
 
 ## 2. Why this approach
-- **Polyrepo split (`sales-copilot-frontend` + `sales-copilot-backend`)**: Allows Vercel to deploy directly from repository root (`.`) with independent frontend CI (`lint`, `typecheck`, `test`, `build`) while backend migrations, `pgvector`, and Cerebras keys stay isolated in `sales-copilot-backend`.
+- **Polyrepo split (`sales_copilot_frontend` + `sales_copilot_backend`)**: Allows Vercel to deploy directly from repository root (`.`) with independent frontend CI (`lint`, `typecheck`, `test`, `build`) while backend migrations, `pgvector`, and Cerebras keys stay isolated in `sales_copilot_backend`.
 - **Thin API client boundary (`src/services/api.ts`)**: All HTTP calls share one typed `apiFetch` helper handling JWT Bearer injection, `AbortController` 25s request timeouts, structured validation errors, and 401 session expiry redirects.
 - **Zero client-side AI or secrets**: Verified automatically in CI by `scripts/lint.mjs`, which fails if any API keys or direct LLM provider calls appear in `src/`.
 - **Mobile + desktop usability**: Responsive slide-over navigation drawer (`AppLayout`), horizontally scrollable Kanban columns, and touch-friendly dialogs/sheets work cleanly on both laptop and phone viewports.

@@ -1,8 +1,8 @@
 # SalesPilot Frontend — Agency Pipeline CRM & MCP Admin Console
 
-Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPilot**, connected to the companion FastAPI + PostgreSQL (`pgvector`) backend repository **`sales-copilot-backend`**.
+Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPilot**, connected to the companion FastAPI + PostgreSQL (`pgvector`) backend repository [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
-> **Polyrepo Architecture:** This repository contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Cerebras (`qwen-3.8-27b`) AI calls, and the Streamable HTTP `/mcp` server live in **`sales-copilot-backend`**.
+> **Polyrepo Architecture:** This repository ([`sales_copilot_frontend`](https://github.com/vivekdodiya-e2m/sales_copilot_frontend)) contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Cerebras (`qwen-3.8-27b`) AI calls, and the Streamable HTTP `/mcp` server live in [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
 ---
 
@@ -11,7 +11,7 @@ Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPi
 | Service | Host | URL |
 |---|---|---|
 | Frontend Web App | Vercel | *Deploy this repo on Vercel (`vercel.json`) and update this URL* |
-| Companion Backend API | Railway | *See `sales-copilot-backend` (`VITE_API_BASE_URL`)* |
+| Companion Backend API | Railway | [GitHub: `sales_copilot_backend`](https://github.com/vivekdodiya-e2m/sales_copilot_backend) (`VITE_API_BASE_URL`) |
 
 ### Demo Credentials
 - **Email**: `ananya@salespilot.io`
@@ -45,7 +45,7 @@ cp .env.example .env
 # Set VITE_API_BASE_URL in .env (defaults to http://localhost:8000)
 docker compose up --build
 ```
-Open http://localhost:3000. *(To launch DB + backend + frontend together when both repos sit side-by-side, run `docker compose --profile fullstack up --build` inside `../sales-copilot-backend`.)*
+Open http://localhost:3000. *(To launch DB + backend + frontend together when both repos sit side-by-side, run `docker compose --profile fullstack up --build` inside `../sales_copilot_backend`.)*
 
 ### Option 2: Vite Dev Server
 ```bash
@@ -75,7 +75,7 @@ npm run build      # Production Vite bundle to dist/
 
 ## Deploying to Vercel
 
-1. Import **`sales-copilot-frontend`** into Vercel with **Root Directory** set to `.` (default).
+1. Import [**`sales_copilot_frontend`**](https://github.com/vivekdodiya-e2m/sales_copilot_frontend) into Vercel with **Root Directory** set to `.` (default).
 2. Add environment variable `VITE_API_BASE_URL=https://<your-railway-backend-domain>`.
 3. Deploy (`vercel.json` configures SPA routing rewrites and security headers automatically).
 4. Add your live Vercel URL to `CORS_ORIGINS` in the Railway backend service and update the Live Demo table above.
