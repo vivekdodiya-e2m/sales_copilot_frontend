@@ -42,32 +42,31 @@ export function McpToolsCatalog({ onTestTool }: McpToolsCatalogProps) {
         </div>
       </div>
 
-      {/* Tool list table */}
-      <div className="overflow-hidden rounded-lg border border-border bg-white shadow-subtle">
+      <div className="overflow-hidden border-y border-border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="py-2.5 pl-4 pr-3">Tool name</th>
-                <th className="px-3 py-2.5">Description</th>
-                <th className="px-3 py-2.5">Input parameters</th>
-                <th className="px-3 py-2.5">Access</th>
-                <th className="px-3 py-2.5 text-center">Enabled</th>
-                <th className="py-2.5 pl-3 pr-4 text-right">Details</th>
+              <tr className="border-b border-border bg-surface-recessed/60 ledger-label">
+                <th className="py-3 pl-4 pr-3 font-medium">Tool name</th>
+                <th className="px-3 py-3 font-medium">Description</th>
+                <th className="px-3 py-3 font-medium">Input parameters</th>
+                <th className="px-3 py-3 font-medium">Access</th>
+                <th className="px-3 py-3 text-center font-medium">Enabled</th>
+                <th className="py-3 pl-3 pr-4 text-right font-medium">Schema</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
+            <tbody className="divide-y divide-border text-xs">
               {mcpTools.map((tool) => (
-                <tr key={tool.name} className="hover:bg-slate-50/70 transition-colors">
+                <tr key={tool.name} className="hover:bg-surface-hover/70 transition-colors">
                   <td className="py-3.5 pl-4 pr-3 align-top whitespace-nowrap">
-                    <code className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[12px] font-medium text-slate-900">
+                    <code className="rounded-sm border border-border bg-surface-recessed px-2 py-0.5 font-mono text-[12px] font-medium text-foreground">
                       {tool.name}
                     </code>
                   </td>
                   <td className="px-3 py-3.5 align-top max-w-sm">
-                    <p className="text-slate-700 leading-relaxed">{tool.description}</p>
+                    <p className="text-foreground/90 leading-relaxed">{tool.description}</p>
                     {tool.requiresConfirmation && (
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#8A4F0F]">
                         <ShieldAlert className="h-3 w-3" />
                         Requires explicit user confirmation before writing
                       </p>
@@ -153,7 +152,7 @@ export function McpToolsCatalog({ onTestTool }: McpToolsCatalogProps) {
             <>
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-8">
-                  <code className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-800">
+                  <code className="rounded-sm border border-primary/25 bg-accent px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                     {selectedTool.name}
                   </code>
                   <Badge

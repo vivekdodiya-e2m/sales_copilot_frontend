@@ -201,7 +201,7 @@ export function McpWorkflowsPanel() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Inbox className="h-4 w-4 text-indigo-600" />
+                <Inbox className="h-4 w-4 text-primary" />
                 Pending MCP Confirmation Queue ({pendingConfirmations.length})
               </CardTitle>
               <CardDescription className="mt-1">
@@ -267,15 +267,15 @@ export function McpWorkflowsPanel() {
         </CardContent>
       </Card>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-indigo-200/80 bg-indigo-50/40 px-4 py-3 text-xs text-slate-700">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+      <div className="flex items-start gap-2.5 rounded-sm border border-primary/25 border-l-[3px] border-l-primary bg-accent/55 px-4 py-3 text-xs text-foreground/90">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div>
-          <p className="font-semibold text-slate-900">
+          <p className="font-semibold text-foreground">
             Interactive end-to-end human-in-the-loop verification
           </p>
-          <p className="mt-0.5 leading-relaxed text-slate-600">
+          <p className="mt-0.5 leading-relaxed text-muted-foreground">
             Exercise both live write guardrails directly against PostgreSQL and Cerebras AI.
-            Confirming commits changes across Pipeline, Deal Timeline, and Follow-ups; cancelling
+            Confirming commits changes across Pipeline, Deal Dossier, and Follow-ups; cancelling
             writes nothing.
           </p>
         </div>
@@ -287,7 +287,7 @@ export function McpWorkflowsPanel() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-sm bg-accent border border-primary/25 font-mono text-[11px] font-semibold text-primary">
                   1
                 </span>
                 Workflow 1: Logging a call note through MCP + Cerebras AI
@@ -388,7 +388,7 @@ export function McpWorkflowsPanel() {
             <div className="lg:col-span-7 rounded-lg border border-border bg-slate-50/70 p-4 space-y-3.5">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                  <Bot className="h-4 w-4 text-indigo-600" />
+                  <Bot className="h-4 w-4 text-primary" />
                   MCP Write Confirmation Gate
                 </span>
                 <Badge variant="outline" className="text-[10px] bg-white">
@@ -410,7 +410,7 @@ export function McpWorkflowsPanel() {
               {wf1Phase !== 'idle' && (
                 <div className="space-y-3 text-xs">
                   <div className="rounded-md border border-slate-200 bg-slate-900 px-3 py-2 font-mono text-[11px] text-slate-200">
-                    <span className="text-indigo-300">tool_use</span> log_call_note(deal_id=&quot;
+                    <span className="text-[#A8D5C2]">tool_use</span> log_call_note(deal_id=&quot;
                     {wf1Deal?.id}&quot;) →{' '}
                     <span className="text-amber-300">
                       status: confirmation_required (persisted: false)
@@ -472,11 +472,11 @@ export function McpWorkflowsPanel() {
                       <div className="flex items-center gap-4 text-xs font-medium">
                         <Link
                           to={`/deals/${wf1Deal?.id}`}
-                          className="text-indigo-700 hover:underline"
+                          className="text-primary hover:underline"
                         >
                           Open deal timeline →
                         </Link>
-                        <Link to="/follow-ups" className="text-indigo-700 hover:underline">
+                        <Link to="/follow-ups" className="text-primary hover:underline">
                           View in Follow-ups →
                         </Link>
                       </div>
@@ -502,7 +502,7 @@ export function McpWorkflowsPanel() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-sm bg-accent border border-primary/25 font-mono text-[11px] font-semibold text-primary">
                   2
                 </span>
                 Workflow 2: Moving a deal to Won or Lost with server guardrail
@@ -606,7 +606,7 @@ export function McpWorkflowsPanel() {
             <div className="lg:col-span-7 rounded-lg border border-border bg-slate-50/70 p-4 space-y-3.5 text-xs">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                  <Bot className="h-4 w-4 text-indigo-600" />
+                  <Bot className="h-4 w-4 text-primary" />
                   Stage Transition Guardrail
                 </span>
                 <Badge variant="outline" className="text-[10px] bg-white font-mono">
@@ -639,7 +639,7 @@ export function McpWorkflowsPanel() {
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                     Confirmed: {wf2Deal?.agencyName} moved to {STAGE_LABELS[wf2AppliedOutcome]}
                   </p>
-                  <Link to="/pipeline" className="text-xs font-medium text-indigo-700 hover:underline">
+                  <Link to="/pipeline" className="text-xs font-medium text-primary hover:underline">
                     View in Pipeline board →
                   </Link>
                 </div>

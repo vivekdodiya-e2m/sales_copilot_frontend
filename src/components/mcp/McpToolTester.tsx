@@ -207,7 +207,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
                   onClick={() =>
                     setParams((p) => ({ ...p, query: '', stage: 'all', contact: 'Rahul Mehta' }))
                   }
-                  className="rounded border border-border bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                  className="rounded-sm border border-border bg-surface-recessed px-2 py-0.5 text-[11px] text-foreground/85 hover:border-primary/50 hover:text-primary"
                 >
                   Duplicate name: Rahul Mehta
                 </button>
@@ -221,7 +221,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
                       contact: '',
                     }))
                   }
-                  className="rounded border border-border bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                  className="rounded-sm border border-border bg-surface-recessed px-2 py-0.5 text-[11px] text-foreground/85 hover:border-primary/50 hover:text-primary"
                 >
                   Semantic: legal / MSA
                 </button>
@@ -336,7 +336,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
                   placeholder="Enter plain-English call notes..."
                 />
               </div>
-              <p className="text-[11px] text-amber-700 bg-amber-50/70 border border-amber-200/70 rounded-md px-2.5 py-2">
+              <p className="text-[11px] text-[#6E3E0B] bg-[#FCF3E3]/70 border border-[#E8CBA0] rounded-sm px-2.5 py-2">
                 Write guardrail: Executing <code className="font-mono">log_call_note</code> calls
                 Cerebras AI, stages extracted follow-ups in PostgreSQL, and returns{' '}
                 <code className="font-mono">persisted: false</code> until confirmed.
@@ -444,12 +444,12 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
 
         <CardContent className="p-5 flex-1 space-y-4">
           {!result ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
-              <Sparkles className="h-6 w-6 text-slate-300 mb-2" />
-              <p className="text-xs font-medium text-slate-700">
+            <div className="flex h-64 flex-col items-center justify-center rounded-sm border border-dashed border-border-strong bg-background/60 px-6 text-center">
+              <Sparkles className="h-6 w-6 text-muted-foreground/50 mb-2" />
+              <p className="font-display text-base text-foreground">
                 Select a tool and run a live request
               </p>
-              <p className="mt-1 text-[11px] text-slate-500 max-w-sm">
+              <p className="mt-1 text-[11px] text-muted-foreground max-w-sm">
                 Responses execute directly on the FastAPI MCP server against PostgreSQL, pgvector,
                 and Cerebras AI.
               </p>
@@ -457,14 +457,14 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
           ) : (
             <>
               {result.status === 'confirmation_required' && result.pendingConfirmation && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/65 px-4 py-3 text-xs">
                   <div className="space-y-0.5">
-                    <p className="font-semibold text-amber-900">
+                    <p className="font-semibold text-[#6E3E0B]">
                       {confirmedSavedNoteId
                         ? `Confirmed and persisted (${confirmedSavedNoteId})`
                         : `Staged confirmation ${result.pendingConfirmation.confirmationId} — not yet persisted`}
                     </p>
-                    <p className="text-amber-800">
+                    <p className="text-[#8A4F0F]">
                       {confirmedSavedNoteId
                         ? `Note and follow-ups were written to ${result.pendingConfirmation.agencyName}.`
                         : `Extracted ${result.pendingConfirmation.extractedItems.length} follow-up(s) for ${result.pendingConfirmation.agencyName}.`}
@@ -473,9 +473,9 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
                   {confirmedSavedNoteId ? (
                     <Link
                       to={`/deals/${result.pendingConfirmation.dealId}`}
-                      className="text-xs font-semibold text-indigo-700 hover:underline"
+                      className="text-xs font-semibold text-primary hover:underline"
                     >
-                      View in deal timeline →
+                      View in deal dossier →
                     </Link>
                   ) : (
                     <Button size="sm" onClick={() => setReviewOpen(true)}>

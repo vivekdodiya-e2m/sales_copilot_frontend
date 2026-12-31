@@ -25,12 +25,7 @@ import {
   type DealStage,
   type PipelineColumnId,
 } from '@/types/crm'
-import {
-  cn,
-  formatCurrency,
-  formatShortDate,
-  getDaysDiffFromToday,
-} from '@/lib/utils'
+import { cn, formatCurrency, formatShortDate, getDaysDiffFromToday } from '@/lib/utils'
 import { PriorityIndicator, StageBadge } from '@/components/crm/StageBadge'
 import { WonLostConfirmDialog } from '@/components/crm/WonLostConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -67,6 +62,20 @@ interface PendingClosedMove {
   allowOutcomeToggle: boolean
 }
 
+const COLUMN_TOP_RULES: Record<PipelineColumnId, string> = {
+  lead: 'border-t-[hsl(var(--status-lead-dot))]',
+  qualified: 'border-t-[hsl(var(--status-qualified-dot))]',
+  proposal: 'border-t-[hsl(var(--status-proposal-dot))]',
+  negotiation: 'border-t-[hsl(var(--status-negotiation-dot))]',
+  won_lost: 'border-t-[hsl(var(--status-won-dot))]',
+}
+
+const PRIORITY_LEFT_EDGE: Record<DealPriority, string> = {
+  high: 'border-l-signal',
+  medium: 'border-l-[#C4821D]',
+  low: 'border-l-border-strong',
+}
+
 export function PipelinePage() {
   const { deals, getContactById, moveDealStage, createDeal } = useCrm()
   const { toast } = useToast()
@@ -82,7 +91,6 @@ export function PipelinePage() {
   const [dragOverColumn, setDragOverColumn] = useState<PipelineColumnId | null>(null)
   const [pendingClosedMove, setPendingClosedMove] = useState<PendingClosedMove | null>(null)
 
-  // New deal modal
   const [newDealOpen, setNewDealOpen] = useState(false)
   const [creatingDeal, setCreatingDeal] = useState(false)
   const [newDealForm, setNewDealForm] = useState({
@@ -98,7 +106,6 @@ export function PipelinePage() {
     summary: '',
   })
 
-  // Debounced PostgreSQL + pgvector hybrid search when query is non-empty
   useEffect(() => {
     const q = search.trim()
     if (!q) {
@@ -214,7 +221,11 @@ export function PipelinePage() {
   }
 
   const handleCreateDeal = async () => {
-    if (!newDealForm.agencyName.trim() || !newDealForm.contactName.trim() || !newDealForm.contactEmail.trim()) {
+    if (
+      !newDealForm.agencyName.trim() ||
+      !newDealForm.contactName.trim() ||
+      !newDealForm.contactEmail.trim()
+    ) {
       return
     }
     setCreatingDeal(true)
@@ -282,54 +293,59 @@ export function PipelinePage() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Compact top control & summary bar */}
-      <div className="border-b border-border bg-white px-4 py-3.5 lg:px-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-base font-semibold tracking-tight text-slate-900">
-                Agency Deal Pipeline
-              </h2>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="rounded-md border border-border bg-slate-50 px-2 py-0.5 font-medium text-slate-700 tabular-nums">
-                  {summary.totalCount} deals
-                </span>
-                <span className="hidden sm:inline text-slate-300">·</span>
-                <span className="tabular-nums">
-                  Active pipeline:{' '}
-                  <strong className="font-semibold text-slate-800">
-                    {formatCurrency(summary.openValue)}
-                  </strong>
-                </span>
-                <span className="hidden sm:inline text-slate-300">·</span>
-                <span className="hidden md:inline tabular-nums">
-                  Closed won:{' '}
-                  <strong className="font-semibold text-emerald-700">
-                    {formatCurrency(summary.wonValue)}
-                  </strong>
-                </span>
+      {/* Editorial Ledger Masthead Strip */}
+      <div className="border-b border-border bg-card/80 px-4 py-4 lg:px-6">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+          {/* Left: Editorial Title + Hairline-Divided Key Figures */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-8">
+            <div>
+              <p className="ledger-label">Deal Desk</p>
+              <h1 className="editorial-heading text-2xl font-medium leading-tight mt-0.5">
+                Agency Pipeline
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-6 border-t border-border pt-2.5 sm:border-t-0 sm:border-l sm:pl-6 sm:pt-0">
+              <div>
+                <p className="ledger-label">Active pipeline</p>
+                <p className="font-display text-xl font-medium text-foreground tabular-nums leading-tight mt-0.5">
+                  {formatCurrency(summary.openValue)}
+                </p>
+              </div>
+              <div>
+                <p className="ledger-label">Closed won</p>
+                <p className="font-display text-xl font-medium text-[#175B34] tabular-nums leading-tight mt-0.5">
+                  {formatCurrency(summary.wonValue)}
+                </p>
+              </div>
+              <div>
+                <p className="ledger-label">Open / Total</p>
+                <p className="font-mono text-sm font-medium text-foreground tabular-nums leading-tight mt-1">
+                  {summary.openCount}
+                  <span className="text-muted-foreground"> / {summary.totalCount}</span>
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Search and Stage/Priority Filters */}
+          {/* Right: Hybrid Search, Stage/Priority Filters & New Deal CTA */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-64">
               {searchingBackend ? (
-                <Loader2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-indigo-500" />
+                <Loader2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-primary" />
               ) : (
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               )}
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search agency, contact, or topic..."
-                className="h-8 pl-8 pr-7 text-xs"
+                placeholder="Search agency, contact, or topic…"
+                className="h-8 pl-8 pr-7 text-xs bg-card"
               />
               {search.trim() && (
                 <span
                   title="Hybrid pgvector semantic + SQL search active"
-                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-indigo-500"
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-primary"
                 >
                   <Sparkles className="h-3 w-3" />
                 </span>
@@ -337,8 +353,8 @@ export function PipelinePage() {
             </div>
 
             <Select value={stageFilter} onValueChange={setStageFilter}>
-              <SelectTrigger className="h-8 w-[150px] text-xs">
-                <Filter className="h-3 w-3 text-slate-400 mr-1" />
+              <SelectTrigger className="h-8 w-[148px] text-xs">
+                <Filter className="h-3 w-3 text-muted-foreground mr-1" />
                 <SelectValue placeholder="All stages" />
               </SelectTrigger>
               <SelectContent>
@@ -352,7 +368,7 @@ export function PipelinePage() {
             </Select>
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="h-8 w-[132px] text-xs">
+              <SelectTrigger className="h-8 w-[128px] text-xs">
                 <SelectValue placeholder="All priorities" />
               </SelectTrigger>
               <SelectContent>
@@ -371,7 +387,7 @@ export function PipelinePage() {
                   setStageFilter('all')
                   setPriorityFilter('all')
                 }}
-                className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="inline-flex h-8 items-center gap-1 rounded-sm px-2 text-xs font-medium text-muted-foreground hover:bg-surface-recessed hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
                 Clear
@@ -386,14 +402,14 @@ export function PipelinePage() {
         </div>
       </div>
 
-      {/* Kanban board */}
-      <div className="flex-1 overflow-x-auto overflow-y-hidden p-4 lg:p-5">
+      {/* Full-bleed Architectural Kanban Columns */}
+      <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 py-4 lg:px-6">
         <div
           className={cn(
             'grid h-full gap-4',
             visibleColumns.length === 1
               ? 'grid-cols-1 max-w-xl'
-              : 'grid-flow-col auto-cols-[296px] xl:auto-cols-[minmax(272px,1fr)]'
+              : 'grid-flow-col auto-cols-[288px] xl:auto-cols-[minmax(256px,1fr)]'
           )}
         >
           {visibleColumns.map((col) => {
@@ -422,44 +438,44 @@ export function PipelinePage() {
                   handleDropOnColumn(col.id)
                 }}
                 className={cn(
-                  'flex h-full min-h-[420px] flex-col rounded-lg border bg-slate-50/75 transition-colors',
+                  'flex h-full min-h-[420px] flex-col border-t-2 transition-colors',
+                  COLUMN_TOP_RULES[col.id],
                   isDropTarget
-                    ? 'border-indigo-400 bg-indigo-50/40 ring-1 ring-indigo-300/60'
-                    : 'border-border/80'
+                    ? 'bg-accent/60 outline outline-1 outline-primary/40'
+                    : 'bg-surface-recessed/55'
                 )}
               >
-                {/* Column header */}
-                <div className="border-b border-border/70 px-3.5 py-3">
+                {/* Column ledger header */}
+                <div className="border-b border-border px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className={cn('h-2 w-2 rounded-full shrink-0', col.dotColor)} />
-                      <h3 className="truncate text-xs font-semibold text-slate-900">
+                      <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground">
                         {col.label}
-                      </h3>
-                      <span className="rounded bg-white border border-border px-1.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
-                        {colDeals.length}
+                      </h2>
+                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        ({colDeals.length})
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                    <span className="font-mono text-xs font-medium text-foreground tabular-nums">
                       {formatCurrency(colTotalValue)}
                     </span>
                   </div>
                   {col.id === 'won_lost' && (
-                    <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-500">
-                      <span className="text-emerald-700 font-medium">{wonCount} Won</span>
+                    <div className="mt-1 flex items-center gap-2 font-mono text-[10.5px] text-muted-foreground">
+                      <span className="text-[#175B34]">{wonCount} won</span>
                       <span>·</span>
-                      <span className="text-rose-700 font-medium">{lostCount} Lost</span>
-                      <span className="ml-auto text-[10px] text-slate-400">
-                        Confirm required
+                      <span className="text-destructive">{lostCount} lost</span>
+                      <span className="ml-auto text-[10px] uppercase tracking-wider">
+                        Confirm gate
                       </span>
                     </div>
                   )}
                 </div>
 
-                {/* Column cards */}
-                <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
+                {/* Deal Ledger Tickets */}
+                <div className="flex-1 overflow-y-auto p-2 space-y-2">
                   {colDeals.length === 0 ? (
-                    <div className="flex h-24 items-center justify-center rounded-md border border-dashed border-slate-200 px-3 text-center text-xs text-slate-400">
+                    <div className="flex h-24 items-center justify-center border border-dashed border-border-strong/60 px-3 text-center text-xs text-muted-foreground">
                       No deals in {col.label}
                     </div>
                   ) : (
@@ -472,8 +488,7 @@ export function PipelinePage() {
                         !isClosedStage(deal.stage) &&
                         followUpDiff !== null &&
                         followUpDiff < 0
-                      const isDueToday =
-                        !isClosedStage(deal.stage) && followUpDiff === 0
+                      const isDueToday = !isClosedStage(deal.stage) && followUpDiff === 0
 
                       return (
                         <article
@@ -490,53 +505,42 @@ export function PipelinePage() {
                           }}
                           onClick={() => navigate(`/deals/${deal.id}`)}
                           className={cn(
-                            'group cursor-pointer rounded-md border border-border bg-white p-3.5 shadow-subtle transition-all hover:border-slate-300 hover:shadow-card',
-                            draggedDealId === deal.id && 'opacity-50'
+                            'group cursor-pointer rounded-sm border border-border border-l-[3px] bg-card p-3 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-card',
+                            PRIORITY_LEFT_EDGE[deal.priority],
+                            draggedDealId === deal.id && 'opacity-45'
                           )}
                         >
-                          {/* Top row: Agency name + actions */}
+                          {/* Top row: Agency name + ID + menu */}
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <h4 className="truncate text-[13px] font-semibold text-slate-900 group-hover:text-primary transition-colors">
-                                  {deal.agencyName}
-                                </h4>
-                              </div>
-                              <p className="mt-0.5 text-[11px] text-slate-400 font-mono">
+                              <h3 className="truncate font-display text-[15px] font-medium leading-snug text-foreground group-hover:text-primary transition-colors">
+                                {deal.agencyName}
+                              </h3>
+                              <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
                                 {deal.id}
                               </p>
                             </div>
 
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="shrink-0"
-                            >
+                            <div onClick={(e) => e.stopPropagation()} className="shrink-0">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <button
                                     type="button"
-                                    className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none"
+                                    className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-surface-recessed hover:text-foreground focus:outline-none"
                                     aria-label={`Move ${deal.agencyName} stage`}
                                   >
                                     <MoreHorizontal className="h-4 w-4" />
                                   </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-44">
-                                  <DropdownMenuItem
-                                    onClick={() => navigate(`/deals/${deal.id}`)}
-                                  >
-                                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
-                                    Open deal details
+                                  <DropdownMenuItem onClick={() => navigate(`/deals/${deal.id}`)}>
+                                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                                    Open dossier
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuLabel>Move stage</DropdownMenuLabel>
                                   {(
-                                    [
-                                      'lead',
-                                      'qualified',
-                                      'proposal',
-                                      'negotiation',
-                                    ] as DealStage[]
+                                    ['lead', 'qualified', 'proposal', 'negotiation'] as DealStage[]
                                   ).map((st) => (
                                     <DropdownMenuItem
                                       key={st}
@@ -550,14 +554,14 @@ export function PipelinePage() {
                                   <DropdownMenuItem
                                     disabled={deal.stage === 'won'}
                                     onClick={() => requestStageChange(deal, 'won', false)}
-                                    className="text-emerald-700 focus:text-emerald-800"
+                                    className="text-[#175B34] focus:text-[#175B34]"
                                   >
                                     Mark as Won…
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     disabled={deal.stage === 'lost'}
                                     onClick={() => requestStageChange(deal, 'lost', false)}
-                                    className="text-rose-700 focus:text-rose-800"
+                                    className="text-destructive focus:text-destructive"
                                   >
                                     Mark as Lost…
                                   </DropdownMenuItem>
@@ -566,9 +570,9 @@ export function PipelinePage() {
                             </div>
                           </div>
 
-                          {/* Deal value + Priority + Won/Lost indicator */}
-                          <div className="mt-2.5 flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-slate-900 tabular-nums">
+                          {/* Value + Status / Priority */}
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <span className="font-mono text-[13px] font-medium text-foreground tabular-nums">
                               {formatCurrency(deal.value)}
                             </span>
                             <div className="flex items-center gap-2">
@@ -583,32 +587,32 @@ export function PipelinePage() {
                           </div>
 
                           {/* Primary contact */}
-                          <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600">
-                            <User className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                            <span className="truncate font-medium">
+                          <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <User className="h-3 w-3 shrink-0" />
+                            <span className="truncate text-foreground/80">
                               {contact?.name ?? 'Unassigned'}
                             </span>
                           </div>
 
-                          {/* Dates footer */}
-                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
+                          {/* Hairline date footer */}
+                          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2 font-mono text-[10.5px]">
                             <span
-                              className="inline-flex items-center gap-1 text-slate-500"
+                              className="inline-flex items-center gap-1 text-muted-foreground"
                               title="Last interaction date"
                             >
-                              <Clock className="h-3 w-3 text-slate-400" />
+                              <Clock className="h-3 w-3" />
                               {formatShortDate(deal.lastInteractionDate)}
                             </span>
 
                             {deal.nextFollowUpDate ? (
                               <span
                                 className={cn(
-                                  'inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium',
+                                  'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm font-medium',
                                   isOverdue
-                                    ? 'bg-rose-50 text-rose-700'
+                                    ? 'bg-[#FCECE9] text-[#A22B1E]'
                                     : isDueToday
-                                      ? 'bg-amber-50 text-amber-800'
-                                      : 'text-slate-600'
+                                      ? 'bg-[#FCF3E3] text-[#8A4F0F]'
+                                      : 'text-muted-foreground'
                                 )}
                                 title="Next follow-up date"
                               >
@@ -620,7 +624,7 @@ export function PipelinePage() {
                                     : formatShortDate(deal.nextFollowUpDate)}
                               </span>
                             ) : (
-                              <span className="text-slate-400">No follow-up</span>
+                              <span className="text-muted-foreground/70">No follow-up</span>
                             )}
                           </div>
                         </article>
@@ -667,13 +671,15 @@ export function PipelinePage() {
           <DialogHeader>
             <DialogTitle>Create agency deal</DialogTitle>
             <DialogDescription className="text-xs">
-              Add a new agency opportunity and primary contact to your PostgreSQL pipeline.
+              Add a new agency opportunity and primary stakeholder to your PostgreSQL pipeline.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="nd-agency">Agency name *</Label>
+                <Label htmlFor="nd-agency" className="ledger-label">
+                  Agency name *
+                </Label>
                 <Input
                   id="nd-agency"
                   value={newDealForm.agencyName}
@@ -682,7 +688,9 @@ export function PipelinePage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="nd-value">Deal value (USD) *</Label>
+                <Label htmlFor="nd-value" className="ledger-label">
+                  Deal value (USD) *
+                </Label>
                 <Input
                   id="nd-value"
                   type="number"
@@ -694,7 +702,9 @@ export function PipelinePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="nd-contact">Primary contact name *</Label>
+                <Label htmlFor="nd-contact" className="ledger-label">
+                  Primary contact *
+                </Label>
                 <Input
                   id="nd-contact"
                   value={newDealForm.contactName}
@@ -703,7 +713,9 @@ export function PipelinePage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="nd-email">Contact email *</Label>
+                <Label htmlFor="nd-email" className="ledger-label">
+                  Contact email *
+                </Label>
                 <Input
                   id="nd-email"
                   type="email"
@@ -715,7 +727,7 @@ export function PipelinePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <Label>Stage</Label>
+                <Label className="ledger-label">Stage</Label>
                 <Select
                   value={newDealForm.stage}
                   onValueChange={(v) => setNewDealForm((f) => ({ ...f, stage: v as DealStage }))}
@@ -732,7 +744,7 @@ export function PipelinePage() {
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label>Priority</Label>
+                <Label className="ledger-label">Priority</Label>
                 <Select
                   value={newDealForm.priority}
                   onValueChange={(v) =>
@@ -750,7 +762,9 @@ export function PipelinePage() {
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="nd-vertical">Vertical</Label>
+                <Label htmlFor="nd-vertical" className="ledger-label">
+                  Vertical
+                </Label>
                 <Input
                   id="nd-vertical"
                   value={newDealForm.vertical}
@@ -759,12 +773,14 @@ export function PipelinePage() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="nd-summary">Deal summary</Label>
+              <Label htmlFor="nd-summary" className="ledger-label">
+                Deal summary
+              </Label>
               <Textarea
                 id="nd-summary"
                 value={newDealForm.summary}
                 onChange={(e) => setNewDealForm((f) => ({ ...f, summary: e.target.value }))}
-                placeholder="Context on agency goals, seat count, and evaluation timeline..."
+                placeholder="Context on agency goals, seat count, and evaluation timeline…"
                 className="min-h-[68px] text-xs"
               />
             </div>

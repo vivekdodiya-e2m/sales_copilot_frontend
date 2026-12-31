@@ -169,13 +169,13 @@ export function McpConnectionConfig() {
         <CardContent className="p-5 space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="mcp-url">MCP Server URL</Label>
+              <Label htmlFor="mcp-url" className="ledger-label">MCP Server URL</Label>
               <div className="flex items-center gap-2">
                 <Input
                   id="mcp-url"
                   readOnly
                   value={mcpConfig.endpointUrl}
-                  className="font-mono text-xs bg-slate-50/80"
+                  className="font-mono text-xs bg-surface-recessed/70"
                 />
                 <Button
                   type="button"
@@ -195,13 +195,13 @@ export function McpConnectionConfig() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Authentication method</Label>
-              <div className="flex h-9 items-center justify-between rounded-md border border-border bg-slate-50/80 px-3 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <Shield className="h-3.5 w-3.5 text-indigo-600" />
+              <Label className="ledger-label">Authentication method</Label>
+              <div className="flex h-9 items-center justify-between rounded-sm border border-border bg-surface-recessed/70 px-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <Shield className="h-3.5 w-3.5 text-primary" />
                   Bearer token
                 </span>
-                <code className="font-mono text-[11px] text-slate-500">
+                <code className="font-mono text-[11px] text-muted-foreground">
                   Authorization: Bearer &lt;token&gt;
                 </code>
               </div>
@@ -209,7 +209,7 @@ export function McpConnectionConfig() {
           </div>
 
           {/* API Access Token Management */}
-          <div className="rounded-lg border border-border bg-slate-50/50 p-4 space-y-3">
+          <div className="rounded-sm border border-border bg-background/70 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <KeyRound className="h-4 w-4 text-slate-500" />
@@ -288,7 +288,7 @@ export function McpConnectionConfig() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-9 border-amber-200 text-amber-800 hover:bg-amber-50 hover:text-amber-900"
+                  className="h-9 border-[#E8CBA0] text-[#8A4F0F] hover:bg-[#FCF3E3] hover:text-[#6E3E0B]"
                   disabled={tokenBusy}
                   onClick={() => setRegenModalOpen(true)}
                 >
