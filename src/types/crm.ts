@@ -23,11 +23,31 @@ export interface PipelineColumnMeta {
 }
 
 export const PIPELINE_COLUMNS: PipelineColumnMeta[] = [
-  { id: 'lead', label: 'Lead', stages: ['lead'], dotColor: 'bg-slate-400' },
-  { id: 'qualified', label: 'Qualified', stages: ['qualified'], dotColor: 'bg-sky-500' },
-  { id: 'proposal', label: 'Proposal', stages: ['proposal'], dotColor: 'bg-indigo-500' },
-  { id: 'negotiation', label: 'Negotiation', stages: ['negotiation'], dotColor: 'bg-amber-500' },
-  { id: 'won_lost', label: 'Won / Lost', stages: ['won', 'lost'], dotColor: 'bg-emerald-500' },
+  { id: 'lead', label: 'Lead', stages: ['lead'], dotColor: 'bg-[hsl(var(--status-lead-dot))]' },
+  {
+    id: 'qualified',
+    label: 'Qualified',
+    stages: ['qualified'],
+    dotColor: 'bg-[hsl(var(--status-qualified-dot))]',
+  },
+  {
+    id: 'proposal',
+    label: 'Proposal',
+    stages: ['proposal'],
+    dotColor: 'bg-[hsl(var(--status-proposal-dot))]',
+  },
+  {
+    id: 'negotiation',
+    label: 'Negotiation',
+    stages: ['negotiation'],
+    dotColor: 'bg-[hsl(var(--status-negotiation-dot))]',
+  },
+  {
+    id: 'won_lost',
+    label: 'Won / Lost',
+    stages: ['won', 'lost'],
+    dotColor: 'bg-[hsl(var(--status-won-dot))]',
+  },
 ]
 
 export const STAGE_LABELS: Record<DealStage, string> = {

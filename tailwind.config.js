@@ -5,15 +5,29 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        display: ['Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
+        sans: ['"IBM Plex Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
         border: 'hsl(var(--border))',
+        'border-strong': 'hsl(var(--border-strong))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        'surface-recessed': 'hsl(var(--surface-recessed))',
+        'surface-hover': 'hsl(var(--surface-hover))',
+        rail: {
+          DEFAULT: 'hsl(var(--rail))',
+          foreground: 'hsl(var(--rail-foreground))',
+          muted: 'hsl(var(--rail-muted))',
+          border: 'hsl(var(--rail-border))',
+        },
+        signal: {
+          DEFAULT: 'hsl(var(--signal))',
+          foreground: 'hsl(var(--signal-foreground))',
+        },
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
@@ -45,13 +59,13 @@ export default {
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        md: 'calc(var(--radius) - 1px)',
+        sm: '2px',
       },
       boxShadow: {
-        subtle: '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
-        card: '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03)',
-        dropdown: '0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)',
+        subtle: '0 1px 0 0 rgba(31, 28, 24, 0.05)',
+        card: '0 1px 2px 0 rgba(31, 28, 24, 0.06), 0 0 0 1px rgba(31, 28, 24, 0.03)',
+        dropdown: '0 10px 28px -6px rgba(31, 28, 24, 0.14), 0 2px 6px -2px rgba(31, 28, 24, 0.06)',
       },
     },
   },
