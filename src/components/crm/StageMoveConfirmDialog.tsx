@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, MoveRight, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Loader2, MoveRight, XCircle } from 'lucide-react'
 import { isClosedStage, STAGE_LABELS, type Deal, type DealStage } from '@/types/crm'
 import { cn, formatCurrency } from '@/lib/utils'
 import {
@@ -19,6 +19,8 @@ interface StageMoveConfirmDialogProps {
   open: boolean
   deal: Deal | null
   targetStage: DealStage
+  initialReason?: string
+  initiatedByAssistant?: boolean
   saving?: boolean
   onConfirm: (targetStage: DealStage, reason: string) => void | Promise<void>
   onCancel: () => void
@@ -28,6 +30,8 @@ export function StageMoveConfirmDialog({
   open,
   deal,
   targetStage,
+  initialReason,
+  initiatedByAssistant = false,
   saving = false,
   onConfirm,
   onCancel,
@@ -36,9 +40,9 @@ export function StageMoveConfirmDialog({
 
   useEffect(() => {
     if (open) {
-      setReason(deal?.closedReason ?? '')
+      setReason(initialReason !== undefined ? initialReason : (deal?.closedReason ?? ''))
     }
-  }, [open, deal, targetStage])
+  }, [open, deal, targetStage, initialReason])
 
   if (!deal) return null
 
@@ -79,6 +83,19 @@ export function StageMoveConfirmDialog({
             </div>
           </div>
         </DialogHeader>
+
+        {initiatedByAssistant && (
+          <div className="flex items-start gap-2 rounded-sm border border-primary/25 bg-accent px-3 py-2 text-xs text-accent-foreground">
+            <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+            <span>
+              Requested by a connected AI assistant for deal{' '}
+              <code className="rounded-sm bg-card px-1 py-0.5 font-mono text-[11px]">
+                {deal.id}
+              </code>
+              . No pipeline change is applied until you confirm.
+            </span>
+          </div>
+        )}
 
         <div className="rounded-sm border border-border bg-background/70 p-3.5 space-y-3">
           <div className="flex items-start justify-between gap-3">

@@ -115,6 +115,11 @@ interface CrmContextValue {
     confirmationId?: string
     confirmedFollowUps: ExtractedActionItem[]
   }) => Promise<{ noteId: string; createdFollowUpCount: number; skippedDuplicates: number }>
+  confirmPendingStageChange: (
+    confirmationId: string,
+    stage: DealStage,
+    closedReason?: string
+  ) => Promise<Deal>
   cancelPendingConfirmation: (confirmationId: string) => Promise<void>
   generatePreCallBrief: (dealId: string) => Promise<PreCallBriefResult>
   toggleFollowUpComplete: (followUpId: string) => Promise<void>
@@ -417,6 +422,15 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     [refreshData]
   )
 
+  const confirmPendingStageChange = useCallback(
+    async (confirmationId: string, stage: DealStage, closedReason?: string) => {
+      const res = await api.confirmPendingStageChange(confirmationId, { stage, closedReason })
+      await refreshData()
+      return res.deal
+    },
+    [refreshData]
+  )
+
   const cancelPendingConfirmation = useCallback(async (confirmationId: string) => {
     await api.cancelPendingConfirmation(confirmationId)
     const [pending, cfg] = await Promise.all([
@@ -528,6 +542,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       updateDeal,
       extractNoteFollowUps,
       confirmAndSaveNote,
+      confirmPendingStageChange,
       cancelPendingConfirmation,
       generatePreCallBrief,
       toggleFollowUpComplete,
@@ -567,6 +582,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       updateDeal,
       extractNoteFollowUps,
       confirmAndSaveNote,
+      confirmPendingStageChange,
       cancelPendingConfirmation,
       generatePreCallBrief,
       toggleFollowUpComplete,

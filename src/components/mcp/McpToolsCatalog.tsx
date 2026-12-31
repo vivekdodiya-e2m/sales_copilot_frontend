@@ -31,7 +31,8 @@ export function McpToolsCatalog() {
           </p>
         </div>
         <Badge variant="outline" className="text-[11px]">
-          3 Read · 1 Write (Approval required)
+          {mcpTools.filter((t) => t.classification === 'Read').length} Read ·{' '}
+          {mcpTools.filter((t) => t.classification === 'Write').length} Write (Approval required)
         </Badge>
       </div>
 
