@@ -1,12 +1,13 @@
 # Architectural & Engineering Decisions — SalesPilot Frontend (`sales_copilot_frontend`)
 
 ## 1. What I built (2-3 lines)
-SalesPilot Frontend is a responsive React 18 + TypeScript + Tailwind + Radix UI web application for the SalesPilot B2B agency CRM and MCP Admin Console. It connects exclusively via versioned REST APIs to the companion FastAPI backend ([`sales_copilot_backend`](https://github.com/vivekdodiya-e2m/sales_copilot_backend)), keeping all business logic, PostgreSQL persistence, Cerebras AI calls, and secrets off the client.
+SalesPilot Frontend is a responsive React 18 + TypeScript + Tailwind + Radix UI web application for the SalesPilot B2B agency CRM and MCP Admin Console. It connects exclusively via versioned REST APIs to the companion FastAPI backend ([`sales_copilot_backend`](https://github.com/vivekdodiya-e2m/sales_copilot_backend)), keeping all business logic, PostgreSQL persistence, Groq AI calls, and secrets off the client.
 
 ## 2. Why this approach
-- **Polyrepo split (`sales_copilot_frontend` + `sales_copilot_backend`)**: Allows Vercel to deploy directly from repository root (`.`) with independent frontend CI (`lint`, `typecheck`, `test`, `build`) while backend migrations, `pgvector`, and Cerebras keys stay isolated in `sales_copilot_backend`.
+- **Polyrepo split (`sales_copilot_frontend` + `sales_copilot_backend`)**: Allows Vercel to deploy directly from repository root (`.`) with independent frontend CI (`lint`, `typecheck`, `test`, `build`) while backend migrations, `pgvector`, and Groq keys stay isolated in `sales_copilot_backend`.
 - **Thin API client boundary (`src/services/api.ts`)**: All HTTP calls share one typed `apiFetch` helper handling JWT Bearer injection, `AbortController` 25s request timeouts, structured validation errors, and 401 session expiry redirects.
 - **Zero client-side AI or secrets**: Verified automatically in CI by `scripts/lint.mjs`, which fails if any API keys or direct LLM provider calls appear in `src/`.
+- **Forest & Sand visual system**: Designed specifically for agency managing partners and BD leads rather than a generic SaaS template. Uses sunlit warm sand (`#F2ECE1`), pale linen (`#FAF7F1`), deep evergreen forest chrome (`#0E2A20`), deep pine primary (`#164A36`), terracotta signal (`#B64323`), `Manrope` + `IBM Plex Mono` typography, a proportional pipeline stage visualization + weighted forecast strip, compact sortable opportunity tables (with one-click Table/Board toggle), editorial deal summaries with interactive stage progression rails, and `prefers-reduced-motion` support.
 - **Mobile + desktop usability**: Responsive slide-over navigation drawer (`AppLayout`), horizontally scrollable Kanban columns, and touch-friendly dialogs/sheets work cleanly on both laptop and phone viewports.
 
 ## 3. Data model & API contract
@@ -17,7 +18,7 @@ The relational PostgreSQL + `pgvector` schema lives in `sales-copilot-backend`. 
 - MCP Admin: `/v1/mcp/config`, `/v1/mcp/status`, `/v1/mcp/tokens`, `/v1/mcp/tokens/regenerate`, `/v1/mcp/tools`, `/v1/mcp/tools/test`, `/v1/mcp/confirmations`
 
 ## 4. Where AI is used and how
-- The frontend never calls LLMs directly. Instead, it triggers server-side Cerebras (`qwen-3.8-27b`) extraction (`POST /v1/deals/{id}/notes/extract`) and pre-call brief generation (`POST /v1/deals/{id}/pre-call-brief`), displays model provenance (`Cerebras` vs `Validated Fallback`, latency, estimated USD cost), and requires explicit user approval in `FollowUpReviewModal` before calling `POST /v1/deals/{id}/notes`.
+- The frontend never calls LLMs directly. Instead, it triggers server-side Groq (`openai/gpt-oss-20b`) extraction (`POST /v1/deals/{id}/notes/extract`) and pre-call brief generation (`POST /v1/deals/{id}/pre-call-brief`), displays model provenance (`Groq` vs `Validated Fallback`, latency, estimated USD cost), and requires explicit user approval in `FollowUpReviewModal` before calling `POST /v1/deals/{id}/notes`.
 
 ## 5. How I handled messy input & failure states
 - **Loading states**: Initial workspace sync skeleton, per-button spinners during login, extraction, note save, token rotation, and pre-call brief generation.

@@ -32,19 +32,19 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-slate-100',
+        'overflow-hidden rounded-md border border-rail-border bg-rail text-rail-foreground',
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-2">
+      <div className="flex items-center justify-between border-b border-rail-border px-3.5 py-2">
         <div className="flex items-center gap-2 min-w-0">
           {title && (
-            <span className="truncate font-mono text-[11px] font-medium text-slate-300">
+            <span className="truncate font-mono text-[11px] font-medium text-rail-foreground/90">
               {title}
             </span>
           )}
           {language && (
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+            <span className="rounded-sm border border-rail-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-rail-muted">
               {language}
             </span>
           )}
@@ -52,11 +52,11 @@ export function CodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+          className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-medium text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" />
+              <Check className="h-3 w-3 text-[#6FCF97]" />
               Copied
             </>
           ) : (
@@ -69,7 +69,7 @@ export function CodeBlock({
       </div>
       <pre
         className={cn(
-          'overflow-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-slate-200',
+          'overflow-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-rail-foreground/90',
           maxHeightClass
         )}
       >

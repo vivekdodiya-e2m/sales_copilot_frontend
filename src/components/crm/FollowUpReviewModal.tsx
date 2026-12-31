@@ -25,7 +25,7 @@ interface FollowUpReviewModalProps {
   noteContent: string
   initialItems: ExtractedActionItem[]
   source?: 'manual' | 'mcp_claude'
-  extractionMode?: 'cerebras' | 'fallback'
+  extractionMode?: 'groq' | 'fallback'
   modelName?: string
   latencyMs?: number
   estimatedCostUsd?: number
@@ -44,7 +44,7 @@ export function FollowUpReviewModal({
   noteContent,
   initialItems,
   source = 'manual',
-  extractionMode = 'cerebras',
+  extractionMode = 'groq',
   modelName,
   latencyMs,
   estimatedCostUsd,
@@ -90,7 +90,7 @@ export function FollowUpReviewModal({
       <DialogContent className="sm:max-w-2xl max-h-[88vh] flex flex-col">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-primary/25 bg-accent text-primary">
               {source === 'mcp_claude' ? (
                 <Bot className="h-4 w-4" />
               ) : (
@@ -109,25 +109,25 @@ export function FollowUpReviewModal({
 
         <div className="flex-1 overflow-y-auto space-y-4 pr-1">
           {/* Guardrail & provenance notice */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/70 px-3 py-2 text-xs text-[#6E3E0B]">
             <span>
               <strong>Human review required:</strong> Neither the note nor follow-ups are persisted
               until you click <strong>Confirm and Save</strong>.
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               <Badge
-                variant={extractionMode === 'cerebras' ? 'default' : 'warning'}
+                variant={extractionMode === 'groq' ? 'default' : 'warning'}
                 className="text-[10px]"
               >
-                {extractionMode === 'cerebras'
-                  ? `Cerebras · ${modelName || 'qwen-3.8-27b'}`
+                {extractionMode === 'groq'
+                  ? `Groq · ${modelName || 'openai/gpt-oss-20b'}`
                   : 'Validated Fallback'}
               </Badge>
               {typeof latencyMs === 'number' && latencyMs > 0 && (
-                <span className="font-mono text-[10px] text-amber-800">{latencyMs}ms</span>
+                <span className="font-mono text-[10px] text-[#8A4F0F]">{latencyMs}ms</span>
               )}
               {typeof estimatedCostUsd === 'number' && estimatedCostUsd > 0 && (
-                <span className="font-mono text-[10px] text-amber-800">
+                <span className="font-mono text-[10px] text-[#8A4F0F]">
                   ${estimatedCostUsd.toFixed(5)}
                 </span>
               )}
@@ -135,17 +135,15 @@ export function FollowUpReviewModal({
           </div>
 
           {warning && (
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3 py-2 text-[11px] text-muted-foreground">
               {warning}
             </div>
           )}
 
           {/* Original note preview */}
-          <div className="rounded-md border border-border bg-slate-50/70 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-              Call note to be saved
-            </p>
-            <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+          <div className="rounded-sm border border-border bg-background/70 p-3">
+            <p className="ledger-label mb-1">Call note to be saved</p>
+            <p className="text-xs text-foreground/85 leading-relaxed whitespace-pre-wrap">
               {noteContent}
             </p>
           </div>
@@ -154,10 +152,10 @@ export function FollowUpReviewModal({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-slate-900">
+                <p className="text-xs font-semibold text-foreground">
                   Extracted action items ({selectedCount} selected)
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-muted-foreground">
                   Uncheck any item to omit it, or adjust descriptions and due dates below.
                 </p>
               </div>
@@ -168,7 +166,7 @@ export function FollowUpReviewModal({
             </div>
 
             {items.length === 0 ? (
-              <div className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
+              <div className="rounded-sm border border-dashed border-border-strong px-4 py-6 text-center text-xs text-muted-foreground">
                 No follow-ups selected. Confirming will save the call note to the timeline only.
               </div>
             ) : (
@@ -176,10 +174,10 @@ export function FollowUpReviewModal({
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className={`rounded-md border p-3 transition-colors ${
+                    className={`rounded-sm border p-3 transition-colors ${
                       item.included
-                        ? 'border-border bg-white'
-                        : 'border-slate-200/70 bg-slate-50/60 opacity-65'
+                        ? 'border-border bg-card'
+                        : 'border-border/60 bg-surface-recessed/50 opacity-65'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -192,7 +190,7 @@ export function FollowUpReviewModal({
                       />
                       <div className="flex-1 space-y-2.5">
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-slate-500">
+                          <Label className="text-[11px] text-muted-foreground">
                             Next step / follow-up task
                           </Label>
                           <Input
@@ -204,7 +202,7 @@ export function FollowUpReviewModal({
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <div className="space-y-1">
-                            <Label className="flex items-center gap-1 text-[11px] text-slate-500">
+                            <Label className="flex items-center gap-1 text-[11px] text-muted-foreground">
                               <Calendar className="h-3 w-3" />
                               Suggested date
                             </Label>
@@ -216,7 +214,7 @@ export function FollowUpReviewModal({
                             />
                           </div>
                           <div className="space-y-1">
-                            <Label className="flex items-center gap-1 text-[11px] text-slate-500">
+                            <Label className="flex items-center gap-1 text-[11px] text-muted-foreground">
                               <User className="h-3 w-3" />
                               Associated contact
                             </Label>
@@ -227,7 +225,7 @@ export function FollowUpReviewModal({
                             />
                           </div>
                           <div className="space-y-1">
-                            <Label className="text-[11px] text-slate-500">
+                            <Label className="text-[11px] text-muted-foreground">
                               Owner / responsible
                             </Label>
                             <Input
@@ -241,7 +239,7 @@ export function FollowUpReviewModal({
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}
-                        className="mt-1 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+                        className="mt-1 rounded-sm p-1 text-muted-foreground hover:bg-surface-hover hover:text-destructive"
                         title="Remove follow-up"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

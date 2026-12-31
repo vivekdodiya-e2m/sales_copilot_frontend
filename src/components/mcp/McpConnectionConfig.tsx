@@ -169,13 +169,13 @@ export function McpConnectionConfig() {
         <CardContent className="p-5 space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="mcp-url">MCP Server URL</Label>
+              <Label htmlFor="mcp-url" className="ledger-label">MCP Server URL</Label>
               <div className="flex items-center gap-2">
                 <Input
                   id="mcp-url"
                   readOnly
                   value={mcpConfig.endpointUrl}
-                  className="font-mono text-xs bg-slate-50/80"
+                  className="font-mono text-xs bg-surface-recessed/70"
                 />
                 <Button
                   type="button"
@@ -195,13 +195,13 @@ export function McpConnectionConfig() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Authentication method</Label>
-              <div className="flex h-9 items-center justify-between rounded-md border border-border bg-slate-50/80 px-3 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <Shield className="h-3.5 w-3.5 text-indigo-600" />
+              <Label className="ledger-label">Authentication method</Label>
+              <div className="flex h-9 items-center justify-between rounded-sm border border-border bg-surface-recessed/70 px-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <Shield className="h-3.5 w-3.5 text-primary" />
                   Bearer token
                 </span>
-                <code className="font-mono text-[11px] text-slate-500">
+                <code className="font-mono text-[11px] text-muted-foreground">
                   Authorization: Bearer &lt;token&gt;
                 </code>
               </div>
@@ -209,13 +209,13 @@ export function McpConnectionConfig() {
           </div>
 
           {/* API Access Token Management */}
-          <div className="rounded-lg border border-border bg-slate-50/50 p-4 space-y-3">
+          <div className="rounded-sm border border-border bg-background/70 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-slate-500" />
+                <KeyRound className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-900">API access token</p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs font-semibold text-foreground">API access token</p>
+                  <p className="text-[11px] text-muted-foreground">
                     {mcpConfig.tokenCreatedAt
                       ? `Latest token issued ${formatDate(mcpConfig.tokenCreatedAt)}`
                       : 'No token issued yet'}
@@ -233,14 +233,14 @@ export function McpConnectionConfig() {
                 <Input
                   readOnly
                   value={displayedTokenValue}
-                  className="font-mono text-xs bg-white pr-10"
+                  className="font-mono text-xs bg-card pr-10"
                   aria-label="MCP API access token"
                 />
                 {lastIssuedRawMcpToken && (
                   <button
                     type="button"
                     onClick={() => setShowRawToken((v) => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                     title={showRawToken ? 'Hide token' : 'Reveal newly issued token'}
                   >
                     {showRawToken ? (
@@ -288,7 +288,7 @@ export function McpConnectionConfig() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-9 border-amber-200 text-amber-800 hover:bg-amber-50 hover:text-amber-900"
+                  className="h-9 border-[#E8CBA0] text-[#8A4F0F] hover:bg-[#FCF3E3] hover:text-[#6E3E0B]"
                   disabled={tokenBusy}
                   onClick={() => setRegenModalOpen(true)}
                 >
@@ -313,12 +313,12 @@ export function McpConnectionConfig() {
               </CardDescription>
             </div>
             {lastIssuedRawMcpToken && (
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={embedRealTokenInSnippet}
                   onChange={(e) => setEmbedRealTokenInSnippet(e.target.checked)}
-                  className="rounded border-slate-300 text-primary focus:ring-primary"
+                  className="rounded-sm border-border-strong text-primary focus:ring-primary"
                 />
                 Include newly generated token in snippets
               </label>
@@ -334,10 +334,10 @@ export function McpConnectionConfig() {
                 <TabsTrigger value="generic-client">Other MCP-Compatible Clients</TabsTrigger>
               </TabsList>
 
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <div className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-recessed/70 px-2.5 py-1 text-[11px] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#1B6B46]" />
                 Last MCP token use:{' '}
-                <strong>
+                <strong className="text-foreground">
                   {mcpConfig.tokenLastUsedAt
                     ? new Date(mcpConfig.tokenLastUsedAt).toLocaleString()
                     : 'Ready for first client call'}
@@ -348,24 +348,24 @@ export function McpConnectionConfig() {
             <TabsContent value="claude-desktop" className="space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-5 space-y-3">
-                  <h4 className="text-xs font-semibold text-slate-900">Connect Claude Desktop</h4>
-                  <ol className="space-y-2.5 text-xs text-slate-600 list-decimal pl-4 leading-relaxed">
+                  <h4 className="text-xs font-semibold text-foreground">Connect Claude Desktop</h4>
+                  <ol className="space-y-2.5 text-xs text-muted-foreground list-decimal pl-4 leading-relaxed">
                     <li>
-                      Click <strong>Generate API Token</strong> above and copy your newly issued
+                      Click <strong className="text-foreground">Generate API Token</strong> above and copy your newly issued
                       Bearer token.
                     </li>
                     <li>
                       Open Claude Desktop →{' '}
-                      <strong className="text-slate-800">Settings → Developer → Edit Config</strong>.
+                      <strong className="text-foreground">Settings → Developer → Edit Config</strong>.
                     </li>
                     <li>
-                      Paste the <code className="font-mono text-[11px]">salespilot</code> config
-                      into <code className="font-mono text-[11px]">claude_desktop_config.json</code>{' '}
+                      Paste the <code className="font-mono text-[11px] text-foreground">salespilot</code> config
+                      into <code className="font-mono text-[11px] text-foreground">claude_desktop_config.json</code>{' '}
                       and restart Claude Desktop.
                     </li>
                     <li>
                       Verify all 4 tools appear in Claude&apos;s tool picker. Any call to{' '}
-                      <code className="font-mono text-[11px]">log_call_note</code> stages a pending
+                      <code className="font-mono text-[11px] text-foreground">log_call_note</code> stages a pending
                       confirmation for review in this console.
                     </li>
                   </ol>
@@ -384,21 +384,21 @@ export function McpConnectionConfig() {
             <TabsContent value="generic-client" className="space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-5 space-y-3">
-                  <h4 className="text-xs font-semibold text-slate-900">
+                  <h4 className="text-xs font-semibold text-foreground">
                     Generic MCP-compatible clients
                   </h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     Any MCP client supporting{' '}
-                    <strong className="text-slate-800">Streamable HTTP (2025-03-26)</strong> can
-                    call <code className="font-mono">/mcp</code> directly with JSON-RPC 2.0
+                    <strong className="text-foreground">Streamable HTTP (2025-03-26)</strong> can
+                    call <code className="font-mono text-foreground">/mcp</code> directly with JSON-RPC 2.0
                     envelopes and Bearer auth.
                   </p>
-                  <div className="rounded-md border border-border bg-slate-50 p-3 space-y-2 text-[11px] text-slate-600">
-                    <p className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                      <Terminal className="h-3.5 w-3.5 text-slate-500" />
+                  <div className="rounded-sm border border-border bg-surface-recessed/70 p-3 space-y-2 text-[11px] text-muted-foreground">
+                    <p className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                      <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
                       Required HTTP headers
                     </p>
-                    <p className="font-mono text-[11px] text-slate-700">
+                    <p className="font-mono text-[11px] text-foreground/85">
                       Authorization: Bearer &lt;token&gt;
                       <br />
                       Content-Type: application/json
@@ -431,7 +431,7 @@ export function McpConnectionConfig() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-700">
+              <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#E8CBA0] bg-[#FCF3E3] text-[#8A4F0F]">
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div>
@@ -443,7 +443,7 @@ export function McpConnectionConfig() {
             </div>
           </DialogHeader>
 
-          <div className="rounded-md border border-amber-200/80 bg-amber-50/60 p-3 text-xs text-amber-900 leading-relaxed">
+          <div className="rounded-sm border border-[#E8CBA0] bg-[#FCF3E3]/70 p-3 text-xs text-[#6E3E0B] leading-relaxed">
             Any connected <strong>Claude Desktop</strong> or external MCP client using an older
             Bearer token will receive <code className="font-mono">401 Unauthorized</code> until
             updated with the newly generated secret.

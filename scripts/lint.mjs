@@ -13,9 +13,9 @@ const SRC_DIR = path.resolve(import.meta.dirname, '..', 'src')
 const FORBIDDEN_PATTERNS = [
   { name: 'debugger statement', regex: /\bdebugger\b/ },
   { name: 'console.log statement', regex: /\bconsole\.log\s*\(/ },
-  { name: 'hardcoded Cerebras API key', regex: /\bcsk-[A-Za-z0-9]{16,}\b/ },
+  { name: 'hardcoded Groq API key', regex: /\bgsk_[A-Za-z0-9]{16,}\b/ },
   { name: 'hardcoded OpenAI API key', regex: /\bsk-[A-Za-z0-9]{20,}\b/ },
-  { name: 'direct client-side Cerebras call', regex: /api\.cerebras\.ai/ },
+  { name: 'direct client-side Groq call', regex: /api\.groq\.com/ },
 ]
 
 function walk(dir) {

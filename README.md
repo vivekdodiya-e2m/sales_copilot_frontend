@@ -2,7 +2,7 @@
 
 Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPilot**, connected to the companion FastAPI + PostgreSQL (`pgvector`) backend repository [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
-> **Polyrepo Architecture:** This repository ([`sales_copilot_frontend`](https://github.com/vivekdodiya-e2m/sales_copilot_frontend)) contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Cerebras (`qwen-3.8-27b`) AI calls, and the Streamable HTTP `/mcp` server live in [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
+> **Polyrepo Architecture:** This repository ([`sales_copilot_frontend`](https://github.com/vivekdodiya-e2m/sales_copilot_frontend)) contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Groq (`openai/gpt-oss-20b`) AI calls, and the Streamable HTTP `/mcp` server live in [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
 ---
 
@@ -28,7 +28,7 @@ Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPi
 ## Key Views
 
 - **Login (`/login`)**: JWT session login with accessible error alerts and one-click demo access.
-- **Pipeline Board (`/pipeline`)**: 5-column Kanban board, drag-and-drop & menu moves, hybrid `pgvector` search, **New Deal** modal, and mandatory Won/Lost confirmation dialog.
+- **Pipeline (`/pipeline`)**: 6-stage distribution visualization (`Lead`, `Qualified`, `Proposal`, `Negotiation`, `Won`, `Lost`), compact sortable opportunity table + 6-column Kanban board, universal drag-and-drop with explicit confirmation modal, hybrid `pgvector` search, and **New Deal** modal for all 6 stages.
 - **Deal Detail (`/deals/:dealId`)**: Full company/contact context, 3-month call note timeline, **Pre-Call Brief (AI)** synthesis, and plain-English call note extraction with human review modal (`Confirm and Save` / `Cancel`).
 - **Contacts (`/contacts`)**: Searchable table explicitly disambiguating duplicate names (**Rahul Mehta** at **BrightWave Agency** `DL-1012` vs **PixelCraft Studio** `DL-1007`).
 - **Follow-ups (`/follow-ups`)**: Grouped into **Overdue**, **Due Today**, **Upcoming**, and **Completed** with one-click completion.

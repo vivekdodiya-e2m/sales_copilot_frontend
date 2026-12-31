@@ -6,12 +6,7 @@ export type DealStage =
   | 'won'
   | 'lost'
 
-export type PipelineColumnId =
-  | 'lead'
-  | 'qualified'
-  | 'proposal'
-  | 'negotiation'
-  | 'won_lost'
+export type PipelineColumnId = DealStage
 
 export type DealPriority = 'high' | 'medium' | 'low'
 
@@ -23,11 +18,37 @@ export interface PipelineColumnMeta {
 }
 
 export const PIPELINE_COLUMNS: PipelineColumnMeta[] = [
-  { id: 'lead', label: 'Lead', stages: ['lead'], dotColor: 'bg-slate-400' },
-  { id: 'qualified', label: 'Qualified', stages: ['qualified'], dotColor: 'bg-sky-500' },
-  { id: 'proposal', label: 'Proposal', stages: ['proposal'], dotColor: 'bg-indigo-500' },
-  { id: 'negotiation', label: 'Negotiation', stages: ['negotiation'], dotColor: 'bg-amber-500' },
-  { id: 'won_lost', label: 'Won / Lost', stages: ['won', 'lost'], dotColor: 'bg-emerald-500' },
+  { id: 'lead', label: 'Lead', stages: ['lead'], dotColor: 'bg-[hsl(var(--status-lead-dot))]' },
+  {
+    id: 'qualified',
+    label: 'Qualified',
+    stages: ['qualified'],
+    dotColor: 'bg-[hsl(var(--status-qualified-dot))]',
+  },
+  {
+    id: 'proposal',
+    label: 'Proposal',
+    stages: ['proposal'],
+    dotColor: 'bg-[hsl(var(--status-proposal-dot))]',
+  },
+  {
+    id: 'negotiation',
+    label: 'Negotiation',
+    stages: ['negotiation'],
+    dotColor: 'bg-[hsl(var(--status-negotiation-dot))]',
+  },
+  {
+    id: 'won',
+    label: 'Won',
+    stages: ['won'],
+    dotColor: 'bg-[hsl(var(--status-won-dot))]',
+  },
+  {
+    id: 'lost',
+    label: 'Lost',
+    stages: ['lost'],
+    dotColor: 'bg-[hsl(var(--status-lost-dot))]',
+  },
 ]
 
 export const STAGE_LABELS: Record<DealStage, string> = {
@@ -78,7 +99,7 @@ export interface ExtractNoteResult {
   dealId: string
   agencyName: string
   persisted: boolean
-  extractionMode: 'cerebras' | 'fallback'
+  extractionMode: 'groq' | 'fallback'
   model: string
   promptVersion: string
   latencyMs: number
@@ -118,7 +139,7 @@ export interface PreCallBriefResult {
     content: string
   }[]
   ai_insights: {
-    mode: 'cerebras' | 'fallback'
+    mode: 'groq' | 'fallback'
     model: string
     prompt_version: string
     estimated_cost_usd: number
@@ -201,11 +222,11 @@ export interface ActivityEvent {
 
 export interface AiUsageSummary {
   totalCalls: number
-  cerebrasCalls: number
+  groqCalls: number
   fallbackCalls: number
   totalTokens: number
   totalEstimatedCostUsd: number
   avgLatencyMs: number
   configuredModel: string
-  cerebrasConfigured: boolean
+  groqConfigured: boolean
 }

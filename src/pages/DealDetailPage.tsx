@@ -40,11 +40,10 @@ import {
   shiftDateISO,
 } from '@/lib/utils'
 import { PriorityIndicator, StageBadge } from '@/components/crm/StageBadge'
-import { WonLostConfirmDialog } from '@/components/crm/WonLostConfirmDialog'
+import { StageMoveConfirmDialog } from '@/components/crm/StageMoveConfirmDialog'
 import { FollowUpReviewModal } from '@/components/crm/FollowUpReviewModal'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -64,6 +63,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+
+const STAGE_STEPS: { id: DealStage; label: string; index: number }[] = [
+  { id: 'lead', label: '01 Lead', index: 0 },
+  { id: 'qualified', label: '02 Qualified', index: 1 },
+  { id: 'proposal', label: '03 Proposal', index: 2 },
+  { id: 'negotiation', label: '04 Negotiation', index: 3 },
+  { id: 'won', label: '05 Won', index: 4 },
+  { id: 'lost', label: '06 Lost', index: 5 },
+]
+
+function getStageProgressIndex(stage: DealStage): number {
+  if (stage === 'lead') return 0
+  if (stage === 'qualified') return 1
+  if (stage === 'proposal') return 2
+  if (stage === 'negotiation') return 3
+  if (stage === 'won') return 4
+  return 5
+}
 
 export function DealDetailPage() {
   const { dealId } = useParams<{ dealId: string }>()
@@ -116,7 +133,6 @@ export function DealDetailPage() {
     [followUps, deal]
   )
 
-  // Note composer + live Cerebras AI extraction state
   const [composerOpen, setComposerOpen] = useState(false)
   const [noteDraft, setNoteDraft] = useState('')
   const [extracting, setExtracting] = useState(false)
@@ -124,14 +140,12 @@ export function DealDetailPage() {
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const [extractionResult, setExtractionResult] = useState<ExtractNoteResult | null>(null)
 
-  // Live AI Pre-Call Brief state
   const [briefLoading, setBriefLoading] = useState(false)
   const [briefResult, setBriefResult] = useState<PreCallBriefResult | null>(null)
 
-  // Won/Lost confirmation state
-  const [pendingClosedStage, setPendingClosedStage] = useState<'won' | 'lost' | null>(null)
+  const [pendingTargetStage, setPendingTargetStage] = useState<DealStage | null>(null)
+  const [movingStage, setMovingStage] = useState(false)
 
-  // Edit deal dialog state
   const [editOpen, setEditOpen] = useState(false)
   const [editForm, setEditForm] = useState({
     agencyName: '',
@@ -146,26 +160,22 @@ export function DealDetailPage() {
     summary: '',
   })
 
-  // Quick manual follow-up state
   const [addingFollowUp, setAddingFollowUp] = useState(false)
   const [newFollowUpDesc, setNewFollowUpDesc] = useState('')
   const [newFollowUpDate, setNewFollowUpDate] = useState(shiftDateISO(2))
 
   if (!deal) {
     return (
-      <div className="p-6 max-w-2xl mx-auto">
-        <Card>
-          <CardContent className="py-12 text-center space-y-3">
-            <p className="text-sm font-semibold text-slate-900">Deal not found</p>
-            <p className="text-xs text-slate-500">
-              No agency deal matches identifier <code className="font-mono">{dealId}</code>.
-            </p>
-            <Button variant="outline" size="sm" onClick={() => navigate('/pipeline')}>
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to pipeline
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
+        <p className="ledger-label">Record not found</p>
+        <h1 className="editorial-heading text-2xl">Deal does not exist</h1>
+        <p className="text-xs text-muted-foreground">
+          No agency deal matches identifier <code className="font-mono">{dealId}</code>.
+        </p>
+        <Button variant="outline" size="sm" onClick={() => navigate('/pipeline')}>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to pipeline
+        </Button>
       </div>
     )
   }
@@ -216,25 +226,9 @@ export function DealDetailPage() {
     }
   }
 
-  const handleStageSelect = async (newStage: DealStage) => {
+  const handleStageSelect = (newStage: DealStage) => {
     if (newStage === deal.stage) return
-    if (newStage === 'won' || newStage === 'lost') {
-      setPendingClosedStage(newStage)
-      return
-    }
-    try {
-      await moveDealStage(deal.id, newStage)
-      toast({
-        title: 'Stage updated',
-        description: `${deal.agencyName} moved to ${STAGE_LABELS[newStage]}.`,
-      })
-    } catch (err) {
-      toast({
-        title: 'Stage update failed',
-        description: err instanceof Error ? err.message : 'Unable to update stage.',
-        variant: 'destructive',
-      })
-    }
+    setPendingTargetStage(newStage)
   }
 
   const handleExtractFollowUps = async () => {
@@ -338,42 +332,56 @@ export function DealDetailPage() {
   ]
 
   const followUpDiff = deal.nextFollowUpDate ? getDaysDiffFromToday(deal.nextFollowUpDate) : null
+  const stageIdx = getStageProgressIndex(deal.stage)
+  const latestNote = dealNotes[0]
+  const openFollowUpCount = dealFollowUps.filter((f) => !f.completed).length
 
   return (
-    <div className="mx-auto max-w-6xl p-4 lg:p-6 space-y-5">
-      {/* Back navigation */}
-      <div className="flex items-center justify-between">
-        <Link
-          to="/pipeline"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Pipeline
-        </Link>
-        <span className="font-mono text-[11px] text-slate-400">Deal ID: {deal.id}</span>
-      </div>
+    <div className="min-h-full">
+      {/* ==================== DEEP FOREST DEAL MASTHEAD ==================== */}
+      <header className="border-b border-rail-border bg-rail text-rail-foreground">
+        <div className="mx-auto max-w-7xl px-4 py-5 lg:px-8 space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              to="/pipeline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-rail-muted hover:text-rail-foreground transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              All opportunities
+            </Link>
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#7ED1AE]">
+              DEAL BRIEF · {deal.id}
+            </span>
+          </div>
 
-      {/* Deal Header Card */}
-      <Card>
-        <CardContent className="p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-rail-foreground">
                   {deal.agencyName}
-                </h2>
+                </h1>
                 <StageBadge stage={deal.stage} />
-                <PriorityIndicator
-                  priority={deal.priority}
-                  className="rounded-md border border-border bg-slate-50 px-2 py-0.5"
-                />
+                <span className="rounded-sm border border-rail-border bg-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] uppercase text-rail-muted">
+                  {deal.priority} priority
+                </span>
               </div>
-              <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">{deal.summary}</p>
+              <p className="font-mono text-xs text-rail-muted">
+                {deal.vertical} · {deal.teamSize} · {deal.location}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="mr-2 text-left lg:text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-rail-muted">
+                  Contract value
+                </p>
+                <p className="font-mono text-2xl font-semibold text-[#AEE3CA] tabular-nums leading-tight">
+                  {formatCurrency(deal.value)}
+                </p>
+              </div>
+
               <Select value={deal.stage} onValueChange={(v) => handleStageSelect(v as DealStage)}>
-                <SelectTrigger className="h-9 w-[160px] text-xs font-medium">
+                <SelectTrigger className="h-9 w-[155px] text-xs font-medium bg-white/[0.07] border-rail-border text-rail-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -386,7 +394,13 @@ export function DealDetailPage() {
                 </SelectContent>
               </Select>
 
-              <Button variant="outline" size="default" disabled={briefLoading} onClick={handleGenerateBrief}>
+              <Button
+                variant="secondary"
+                size="default"
+                className="bg-[#7ED1AE] text-[#0E2A20] border-transparent hover:bg-[#95DBBD] font-semibold"
+                disabled={briefLoading}
+                onClick={handleGenerateBrief}
+              >
                 {briefLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -395,122 +409,201 @@ export function DealDetailPage() {
                 Pre-call brief
               </Button>
 
-              <Button variant="outline" size="default" onClick={openEditDialog}>
+              <Button
+                variant="outline"
+                className="bg-transparent border-rail-border text-rail-foreground hover:bg-white/10 hover:text-rail-foreground"
+                onClick={openEditDialog}
+              >
                 <Pencil className="h-3.5 w-3.5" />
-                Edit deal
+                Edit
               </Button>
             </div>
           </div>
 
-          {/* Header metadata strip */}
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Deal value
+          {/* Interactive 6-Stage Progression Rail */}
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1" aria-label="Pipeline stage progression">
+            {STAGE_STEPS.map((step) => {
+              const isCurrent = step.id === deal.stage
+              const isLostStep = step.id === 'lost'
+              const reached =
+                deal.stage === 'lost'
+                  ? step.id === 'lost'
+                  : !isLostStep && step.index <= stageIdx
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => handleStageSelect(step.id)}
+                  className="group text-left focus:outline-none"
+                >
+                  <div
+                    className={cn(
+                      'h-1.5 w-full rounded-[1px] transition-colors',
+                      isLostStep && isCurrent
+                        ? 'bg-signal'
+                        : reached
+                          ? 'bg-[#7ED1AE]'
+                          : 'bg-white/15 group-hover:bg-white/30'
+                    )}
+                  />
+                  <p
+                    className={cn(
+                      'mt-1.5 truncate font-mono text-[10px] uppercase tracking-wider',
+                      isCurrent
+                        ? isLostStep
+                          ? 'text-[#F5A898] font-semibold'
+                          : 'text-[#AEE3CA] font-semibold'
+                        : 'text-rail-muted group-hover:text-rail-foreground'
+                    )}
+                  >
+                    {step.label}
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </header>
+
+      {/* ==================== EDITORIAL DEAL SUMMARY BAND ==================== */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 space-y-5">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Editorial Summary Lead Column */}
+            <div className="lg:col-span-8 border-l-4 border-primary pl-5 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="ledger-label text-primary">Editorial Deal Summary</span>
+                <span className="text-border-strong">·</span>
+                <span className="font-mono text-[10.5px] text-muted-foreground">
+                  Opened {formatDate(deal.createdAt)} · {dealNotes.length} notes logged
+                </span>
+              </div>
+              <p className="text-[15.5px] font-medium leading-[1.6] text-foreground">
+                {deal.summary}
               </p>
-              <p className="mt-1 text-base font-semibold text-slate-900 tabular-nums">
-                {formatCurrency(deal.value)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Primary contact
-              </p>
-              <p className="mt-1 text-sm font-medium text-slate-900">
-                {primaryContact?.name ?? '—'}
-              </p>
-              <p className="text-[11px] text-slate-500 truncate">{primaryContact?.role}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Next follow-up
-              </p>
-              <p
-                className={cn(
-                  'mt-1 text-sm font-medium',
-                  !isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0
-                    ? 'text-rose-700'
-                    : !isClosedStage(deal.stage) && followUpDiff === 0
-                      ? 'text-amber-800'
-                      : 'text-slate-900'
-                )}
-              >
-                {deal.nextFollowUpDate ? formatDate(deal.nextFollowUpDate) : 'None scheduled'}
-              </p>
-              {!isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0 && (
-                <p className="text-[11px] text-rose-600">
-                  {Math.abs(followUpDiff)}d overdue
-                </p>
+              {latestNote && (
+                <div className="rounded-sm bg-surface-recessed/65 px-3.5 py-2.5 text-xs text-foreground/85 border border-border/80">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-primary mr-2">
+                    Latest touch ({formatShortDate(latestNote.date)})
+                  </span>
+                  <span className="line-clamp-2">{latestNote.content}</span>
+                </div>
               )}
-              {!isClosedStage(deal.stage) && followUpDiff === 0 && (
-                <p className="text-[11px] text-amber-700">Due today</p>
+              {deal.closedReason && isClosedStage(deal.stage) && (
+                <div className="rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs text-foreground/90">
+                  <span className="font-semibold text-foreground">
+                    {deal.stage === 'won' ? 'Closing summary: ' : 'Loss reason: '}
+                  </span>
+                  {deal.closedReason}
+                </div>
               )}
             </div>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Deal owner
-              </p>
-              <p className="mt-1 text-sm font-medium text-slate-900">{deal.owner}</p>
-              <p className="text-[11px] text-slate-500">
-                Updated {formatShortDate(deal.lastInteractionDate)}
-              </p>
+
+            {/* Right Key Momentum Column */}
+            <div className="lg:col-span-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 divide-y divide-border text-xs">
+              <div className="pb-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Primary stakeholder</p>
+                  <p className="mt-0.5 text-sm font-bold text-foreground">
+                    {primaryContact?.name ?? '—'}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {primaryContact?.role} ·{' '}
+                    <span className="font-mono">{primaryContact?.id}</span>
+                  </p>
+                </div>
+                <PriorityIndicator priority={deal.priority} />
+              </div>
+
+              <div className="py-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Next commitment</p>
+                  <p
+                    className={cn(
+                      'mt-0.5 font-mono text-sm font-semibold',
+                      !isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0
+                        ? 'text-signal'
+                        : !isClosedStage(deal.stage) && followUpDiff === 0
+                          ? 'text-[#8A4F0F]'
+                          : 'text-foreground'
+                    )}
+                  >
+                    {deal.nextFollowUpDate ? formatDate(deal.nextFollowUpDate) : 'None scheduled'}
+                  </p>
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {openFollowUpCount} open
+                </span>
+              </div>
+
+              <div className="pt-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Deal owner</p>
+                  <p className="mt-0.5 text-sm font-semibold text-foreground">{deal.owner}</p>
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Last touch {formatShortDate(deal.lastInteractionDate)}
+                </span>
+              </div>
             </div>
           </div>
 
-          {deal.closedReason && isClosedStage(deal.stage) && (
-            <div className="mt-4 rounded-md border border-border bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-              <span className="font-semibold text-slate-900">
-                {deal.stage === 'won' ? 'Closing note: ' : 'Loss reason: '}
-              </span>
-              {deal.closedReason}
-            </div>
-          )}
-
+          {/* Expandable AI Pre-Call Brief Editorial Report */}
           {briefResult && (
-            <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50/40 p-4 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-sm border border-primary/30 border-l-4 border-l-primary bg-accent/45 p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 pb-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-indigo-600" />
-                  <span className="font-semibold text-slate-900">Pre-call brief</span>
-                  <Badge variant="outline" className="bg-white text-[10px]">
-                    {briefResult.ai_insights.mode === 'cerebras'
-                      ? `Cerebras · ${briefResult.ai_insights.model}`
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="font-display text-sm font-bold text-foreground">
+                    AI Pre-Call Executive Brief
+                  </span>
+                  <Badge variant="outline" className="bg-card text-[10px]">
+                    {briefResult.ai_insights.mode === 'groq'
+                      ? `Groq · ${briefResult.ai_insights.model}`
                       : 'Deterministic Synthesis'}
                   </Badge>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBriefResult(null)}
-                  className="text-[11px] font-medium text-slate-500 hover:text-slate-900"
+                  className="font-mono text-[11px] text-muted-foreground hover:text-foreground"
                 >
-                  Dismiss
+                  Dismiss ×
                 </button>
               </div>
-              <p className="text-slate-700 leading-relaxed">
+              <p className="text-[13.5px] font-medium text-foreground leading-relaxed">
                 {briefResult.ai_insights.executive_summary}
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="rounded-md border border-indigo-100 bg-white p-3 space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Recommended talking points
-                  </p>
-                  <ul className="space-y-1 list-disc pl-4 text-slate-700">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <p className="ledger-label text-primary">Talking points</p>
+                  <ol className="space-y-2">
                     {briefResult.ai_insights.talking_points.map((pt, i) => (
-                      <li key={i}>{pt}</li>
+                      <li key={i} className="flex gap-2.5 text-foreground/90 leading-relaxed">
+                        <span className="font-mono text-[11px] font-semibold text-primary shrink-0">
+                          0{i + 1}
+                        </span>
+                        <span>{pt}</span>
+                      </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
-                <div className="rounded-md border border-amber-200/80 bg-white p-3 space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+                <div className="space-y-2">
+                  <p className="ledger-label text-signal flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3" />
                     Risk flags
                   </p>
                   {briefResult.ai_insights.risk_flags.length === 0 ? (
-                    <p className="text-slate-500">No immediate risks detected.</p>
+                    <p className="text-muted-foreground">No immediate risks detected.</p>
                   ) : (
-                    <ul className="space-y-1 list-disc pl-4 text-amber-900">
+                    <ul className="space-y-2">
                       {briefResult.ai_insights.risk_flags.map((rf, i) => (
-                        <li key={i}>{rf}</li>
+                        <li
+                          key={i}
+                          className="rounded-sm border border-[#E8B8B0] bg-[#FCECE9]/75 px-3 py-2 text-[#8D2419]"
+                        >
+                          {rf}
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -518,138 +611,104 @@ export function DealDetailPage() {
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* Main 2-column content */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left column: Deal Overview + Follow-ups */}
-        <div className="space-y-5 lg:col-span-4">
-          {/* Deal Overview */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle>Deal overview</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-xs">
-              <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Company details
-                </p>
-                <div className="space-y-2 text-slate-600">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500">
-                      <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                      Vertical
-                    </span>
-                    <span className="font-medium text-slate-800 text-right">{deal.vertical}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500">
-                      <Users className="h-3.5 w-3.5 text-slate-400" />
-                      Agency size
-                    </span>
-                    <span className="font-medium text-slate-800">{deal.teamSize}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      Location
-                    </span>
-                    <span className="font-medium text-slate-800">{deal.location}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500">
-                      <Globe className="h-3.5 w-3.5 text-slate-400" />
-                      Website
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-700">{deal.website}</span>
-                  </div>
+      {/* ==================== OPEN 2-PANE DOSSIER WORKSPACE ==================== */}
+      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left 4 cols: Agency Specs, Stakeholders & Compact Follow-up Ledger */}
+          <aside className="space-y-7 lg:col-span-4 lg:border-r lg:border-border lg:pr-7 text-xs">
+            <section className="space-y-2.5">
+              <p className="ledger-label">Account specification</p>
+              <dl className="divide-y divide-border border-y border-border bg-card px-3">
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <Building2 className="h-3.5 w-3.5" />
+                    Vertical
+                  </dt>
+                  <dd className="font-semibold text-foreground text-right">{deal.vertical}</dd>
                 </div>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <Users className="h-3.5 w-3.5" />
+                    Team size
+                  </dt>
+                  <dd className="font-semibold text-foreground">{deal.teamSize}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" />
+                    Location
+                  </dt>
+                  <dd className="font-semibold text-foreground">{deal.location}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <Globe className="h-3.5 w-3.5" />
+                    Website
+                  </dt>
+                  <dd className="font-mono text-[11px] text-primary">{deal.website}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="ledger-label">Stakeholders ({dealContacts.length})</p>
+                <Link to="/contacts" className="text-[11px] font-semibold text-primary hover:underline">
+                  Directory →
+                </Link>
               </div>
-
-              <div className="border-t border-border pt-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Contact details
-                  </p>
-                  <Link to="/contacts" className="text-[11px] font-medium text-primary hover:underline">
-                    All contacts
-                  </Link>
-                </div>
-
+              <div className="divide-y divide-border border-y border-border bg-card">
                 {dealContacts.map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded-md border border-border/80 bg-slate-50/70 p-2.5 space-y-1.5"
-                  >
+                  <div key={c.id} className="p-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900">{c.name}</span>
+                      <span className="text-[13px] font-bold text-foreground">{c.name}</span>
                       {c.id === deal.primaryContactId && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                        <Badge variant="default" className="text-[10px] px-1.5 py-0">
                           Primary
                         </Badge>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500">
-                      {c.role} · {c.agencyName}
+                    <p className="text-[11px] text-muted-foreground">
+                      {c.role} · <span className="font-mono">{c.id}</span>
                     </p>
-                    <div className="space-y-1 pt-1 text-[11px] text-slate-600">
+                    <div className="space-y-1 pt-0.5 font-mono text-[11px] text-muted-foreground">
                       <p className="flex items-center gap-1.5 truncate">
-                        <Mail className="h-3 w-3 text-slate-400 shrink-0" />
+                        <Mail className="h-3 w-3 shrink-0" />
                         <span className="truncate">{c.email}</span>
                       </p>
                       <p className="flex items-center gap-1.5">
-                        <Phone className="h-3 w-3 text-slate-400 shrink-0" />
+                        <Phone className="h-3 w-3 shrink-0" />
                         <span>{c.phone}</span>
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
+            </section>
 
-              <div className="border-t border-border pt-3.5 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Deal timeline
-                </p>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Created date</span>
-                  <span className="font-medium text-slate-800">{formatDate(deal.createdAt)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Last interaction</span>
-                  <span className="font-medium text-slate-800">
-                    {formatDate(deal.lastInteractionDate)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Sales stage</span>
-                  <span className="font-medium text-slate-800">{STAGE_LABELS[deal.stage]}</span>
-                </div>
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="ledger-label">Follow-ups ({openFollowUpCount} open)</p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setAddingFollowUp((v) => !v)}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add
+                </Button>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Associated Follow-ups */}
-          <Card>
-            <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
-              <CardTitle>Follow-ups ({dealFollowUps.filter((f) => !f.completed).length})</CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => setAddingFollowUp((v) => !v)}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-3">
               {addingFollowUp && (
-                <div className="rounded-md border border-border bg-slate-50/70 p-2.5 space-y-2">
+                <div className="rounded-sm border border-border bg-card p-3 space-y-2">
                   <Input
                     value={newFollowUpDesc}
                     onChange={(e) => setNewFollowUpDesc(e.target.value)}
-                    placeholder="Follow-up description..."
+                    placeholder="Follow-up description…"
                     className="h-8 text-xs"
                   />
                   <div className="flex items-center gap-2">
@@ -667,11 +726,11 @@ export function DealDetailPage() {
               )}
 
               {dealFollowUps.length === 0 ? (
-                <p className="text-xs text-slate-500 py-2">
+                <p className="text-muted-foreground py-2">
                   No follow-ups recorded for this deal yet.
                 </p>
               ) : (
-                <div className="space-y-2">
+                <div className="divide-y divide-border border-y border-border bg-card">
                   {dealFollowUps.map((fu) => {
                     const diff = getDaysDiffFromToday(fu.dueDate)
                     const overdue = !fu.completed && diff < 0
@@ -680,10 +739,8 @@ export function DealDetailPage() {
                       <div
                         key={fu.id}
                         className={cn(
-                          'flex items-start gap-2.5 rounded-md border p-2.5 transition-colors',
-                          fu.completed
-                            ? 'border-slate-200/70 bg-slate-50/50 opacity-70'
-                            : 'border-border bg-white'
+                          'flex items-start gap-2.5 p-3 transition-colors',
+                          fu.completed && 'opacity-55 bg-background/40'
                         )}
                       >
                         <Checkbox
@@ -702,26 +759,26 @@ export function DealDetailPage() {
                         <div className="min-w-0 flex-1 space-y-1">
                           <p
                             className={cn(
-                              'text-xs leading-snug text-slate-800',
-                              fu.completed && 'line-through text-slate-400'
+                              'text-xs font-medium leading-snug text-foreground',
+                              fu.completed && 'line-through text-muted-foreground'
                             )}
                           >
                             {fu.description}
                           </p>
-                          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
                             <span
                               className={cn(
                                 'inline-flex items-center gap-1 font-medium',
                                 overdue
-                                  ? 'text-rose-600'
+                                  ? 'text-signal'
                                   : today
-                                    ? 'text-amber-700'
-                                    : 'text-slate-500'
+                                    ? 'text-[#8A4F0F]'
+                                    : 'text-muted-foreground'
                               )}
                             >
                               <Calendar className="h-3 w-3" />
                               {formatShortDate(fu.dueDate)}
-                              {overdue && ` (${Math.abs(diff)}d overdue)`}
+                              {overdue && ` (${Math.abs(diff)}d late)`}
                               {today && ' (Today)'}
                             </span>
                             {fu.source === 'mcp_claude' && (
@@ -731,7 +788,7 @@ export function DealDetailPage() {
                             )}
                             {fu.source === 'ai_extracted' && (
                               <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                                Extracted
+                                AI
                               </Badge>
                             )}
                           </div>
@@ -741,20 +798,20 @@ export function DealDetailPage() {
                   })}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
+            </section>
+          </aside>
 
-        {/* Right column: Notes Timeline & Add Note */}
-        <div className="space-y-4 lg:col-span-8">
-          <Card>
-            <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 border-b border-border">
+          {/* Right 8 cols: Call Notes Journal & Groq AI Extraction */}
+          <section className="space-y-5 lg:col-span-8">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3.5">
               <div>
-                <CardTitle>Notes timeline</CardTitle>
-                <p className="mt-1 text-xs text-slate-500">
-                  Chronological sales conversation log spanning the past 3 months ({dealNotes.length}{' '}
-                  notes)
-                </p>
+                <p className="ledger-label">Conversation Log</p>
+                <h2 className="editorial-heading text-xl mt-0.5">
+                  Call notes{' '}
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                    ({dealNotes.length})
+                  </span>
+                </h2>
               </div>
               <Button
                 size="sm"
@@ -764,152 +821,143 @@ export function DealDetailPage() {
                 <Plus className="h-3.5 w-3.5" />
                 Add Note
               </Button>
-            </CardHeader>
+            </div>
 
-            <CardContent className="p-5 space-y-5">
-              {/* Plain-English Add Note Composer */}
-              {composerOpen && (
-                <div className="rounded-lg border border-indigo-200/80 bg-indigo-50/30 p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                      <span className="text-xs font-semibold text-slate-900">
-                        New call note with Cerebras AI follow-up extraction
-                      </span>
-                    </div>
-                    <Badge variant="outline" className="text-[10px] bg-white">
-                      Review required before save
-                    </Badge>
+            {composerOpen && (
+              <div className="rounded-sm border border-primary/35 border-l-4 border-l-primary bg-card p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-xs font-bold text-foreground">
+                      Log call note with Groq AI follow-up extraction
+                    </span>
                   </div>
+                  <Badge variant="outline" className="text-[10px]">
+                    Human review before save
+                  </Badge>
+                </div>
 
-                  <Textarea
-                    value={noteDraft}
-                    onChange={(e) => setNoteDraft(e.target.value)}
-                    placeholder={`Enter plain-English call notes for ${deal.agencyName}... e.g. "Spoke with ${primaryContact?.name ?? 'contact'}. They approved scope; send final redlines tomorrow and check in next Wednesday on onboarding."`}
-                    className="min-h-[104px] bg-white text-xs leading-relaxed"
-                  />
+                <Textarea
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder={`Enter plain-English call notes for ${deal.agencyName}…`}
+                  className="min-h-[108px] text-xs leading-relaxed"
+                />
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-slate-500 mr-1">Sample note:</span>
-                    {sampleNotes.map((sample, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setNoteDraft(sample)}
-                        className="rounded border border-border bg-white px-2 py-1 text-[11px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
-                      >
-                        Use example {idx + 1}
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="ledger-label mr-1">Sample:</span>
+                  {sampleNotes.map((sample, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setNoteDraft(sample)}
+                      className="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                    >
+                      Use example {idx + 1}
+                    </button>
+                  ))}
+                </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <p className="text-[11px] text-slate-500">
-                      Next steps &amp; dates will open in a review modal before anything is saved.
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setComposerOpen(false)
-                          setNoteDraft('')
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={!noteDraft.trim() || extracting}
-                        onClick={handleExtractFollowUps}
-                      >
-                        {extracting ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Extracting follow-ups…
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="h-3.5 w-3.5" />
-                            Review &amp; Extract Follow-ups
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
+                  <p className="text-[11px] text-muted-foreground">
+                    Extracted follow-ups open in a review modal prior to PostgreSQL write.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setComposerOpen(false)
+                        setNoteDraft('')
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!noteDraft.trim() || extracting}
+                      onClick={handleExtractFollowUps}
+                    >
+                      {extracting ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Extracting…
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Review &amp; Extract Follow-ups
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Chronological timeline */}
-              <div className="relative space-y-5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
-                {dealNotes.map((note) => (
-                  <div key={note.id} className="relative pl-8">
-                    <span
-                      className={cn(
-                        'absolute left-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-white ring-1',
-                        note.source === 'mcp_claude'
-                          ? 'bg-indigo-500 ring-indigo-200'
-                          : 'bg-slate-400 ring-slate-200'
-                      )}
-                    />
-
-                    <div className="rounded-lg border border-border bg-white p-4 shadow-subtle space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                            <User className="h-3.5 w-3.5 text-slate-400" />
-                            {note.author}
-                          </span>
-                          {note.source === 'mcp_claude' && (
-                            <Badge variant="default" className="text-[10px] py-0">
-                              <Bot className="h-3 w-3" />
-                              Logged via Claude MCP
-                            </Badge>
-                          )}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                          <Clock className="h-3 w-3" />
-                          {formatDate(note.date)} · {note.time}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
-                        {note.content}
-                      </p>
-
-                      {note.extractedActionItems.length > 0 && (
-                        <div className="rounded-md border border-slate-200/80 bg-slate-50/75 p-2.5 space-y-1.5">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                            Confirmed action items ({note.extractedActionItems.length})
-                          </p>
-                          {note.extractedActionItems.map((action) => (
-                            <div
-                              key={action.id}
-                              className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700"
-                            >
-                              <span className="inline-flex items-start gap-1.5">
-                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                                <span>{action.description}</span>
-                              </span>
-                              <span className="text-[11px] text-slate-500 shrink-0">
-                                {action.assignee} · Due {formatShortDate(action.dueDate)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
+            <div className="divide-y divide-border border-y border-border bg-card">
+              {dealNotes.map((note) => (
+                <article key={note.id} className="p-4 sm:p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'h-2 w-2 rounded-[1px]',
+                          note.source === 'mcp_claude' ? 'bg-primary' : 'bg-border-strong'
+                        )}
+                      />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                        <User className="h-3.5 w-3.5 text-muted-foreground" />
+                        {note.author}
+                      </span>
+                      {note.source === 'mcp_claude' && (
+                        <Badge variant="default" className="text-[10px] py-0">
+                          <Bot className="h-3 w-3" />
+                          Claude MCP
+                        </Badge>
                       )}
                     </div>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {formatDate(note.date)} · {note.time}
+                    </span>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+
+                  <p className="pl-4 text-[13.5px] text-foreground/90 leading-relaxed whitespace-pre-wrap">
+                    {note.content}
+                  </p>
+
+                  {note.extractedActionItems.length > 0 && (
+                    <div className="ml-4 rounded-sm border border-border bg-background/70 p-3 space-y-1.5">
+                      <p className="ledger-label">
+                        Confirmed action items ({note.extractedActionItems.length})
+                      </p>
+                      {note.extractedActionItems.map((action) => (
+                        <div
+                          key={action.id}
+                          className="flex flex-wrap items-center justify-between gap-2 text-xs text-foreground/90"
+                        >
+                          <span className="inline-flex items-start gap-1.5">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                            <span>{action.description}</span>
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+                            {action.assignee} · Due {formatShortDate(action.dueDate)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Review Modal for Extracted Follow-ups */}
+      {/* Review Modal */}
       <FollowUpReviewModal
         open={reviewModalOpen}
         agencyName={deal.agencyName}
@@ -929,27 +977,31 @@ export function DealDetailPage() {
         onCancel={handleCancelExtraction}
       />
 
-      {/* Won / Lost Stage Confirmation Modal */}
-      <WonLostConfirmDialog
-        open={Boolean(pendingClosedStage)}
+      {/* Universal Stage Move Confirmation Modal */}
+      <StageMoveConfirmDialog
+        open={Boolean(pendingTargetStage)}
         deal={deal}
-        proposedStage={pendingClosedStage ?? 'won'}
-        onCancel={() => setPendingClosedStage(null)}
+        targetStage={pendingTargetStage ?? 'qualified'}
+        saving={movingStage}
+        onCancel={() => setPendingTargetStage(null)}
         onConfirm={async (finalStage, reason) => {
+          setMovingStage(true)
           try {
             await moveDealStage(deal.id, finalStage, reason)
             toast({
-              title: `${deal.agencyName} marked as ${STAGE_LABELS[finalStage]}`,
+              title: `${deal.agencyName} moved to ${STAGE_LABELS[finalStage]}`,
               description: 'Deal stage updated after explicit confirmation.',
               variant: finalStage === 'won' ? 'success' : 'default',
             })
-            setPendingClosedStage(null)
+            setPendingTargetStage(null)
           } catch (err) {
             toast({
               title: 'Stage update failed',
               description: err instanceof Error ? err.message : 'Unable to move stage.',
               variant: 'destructive',
             })
+          } finally {
+            setMovingStage(false)
           }
         }}
       />
@@ -958,97 +1010,122 @@ export function DealDetailPage() {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit deal details</DialogTitle>
+            <DialogTitle>Edit agency deal</DialogTitle>
             <DialogDescription className="text-xs">
-              Update core properties for {deal.agencyName} ({deal.id}).
+              Update opportunity details for {deal.id} in PostgreSQL.
             </DialogDescription>
           </DialogHeader>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="edit-agency">Agency name</Label>
-              <Input
-                id="edit-agency"
-                value={editForm.agencyName}
-                onChange={(e) => setEditForm((f) => ({ ...f, agencyName: e.target.value }))}
-              />
+          <div className="space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="ed-agency" className="ledger-label">
+                  Agency name
+                </Label>
+                <Input
+                  id="ed-agency"
+                  value={editForm.agencyName}
+                  onChange={(e) => setEditForm((f) => ({ ...f, agencyName: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="ed-val" className="ledger-label">
+                  Value (USD)
+                </Label>
+                <Input
+                  id="ed-val"
+                  type="number"
+                  value={editForm.value}
+                  onChange={(e) => setEditForm((f) => ({ ...f, value: e.target.value }))}
+                />
+              </div>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-value">Deal value (USD)</Label>
-              <Input
-                id="edit-value"
-                type="number"
-                value={editForm.value}
-                onChange={(e) => setEditForm((f) => ({ ...f, value: e.target.value }))}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label className="ledger-label">Priority</Label>
+                <Select
+                  value={editForm.priority}
+                  onValueChange={(v) =>
+                    setEditForm((f) => ({ ...f, priority: v as DealPriority }))
+                  }
+                >
+                  <SelectTrigger className="text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="ed-owner" className="ledger-label">
+                  Owner
+                </Label>
+                <Input
+                  id="ed-owner"
+                  value={editForm.owner}
+                  onChange={(e) => setEditForm((f) => ({ ...f, owner: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="ed-fu" className="ledger-label">
+                  Next follow-up
+                </Label>
+                <Input
+                  id="ed-fu"
+                  type="date"
+                  value={editForm.nextFollowUpDate}
+                  onChange={(e) =>
+                    setEditForm((f) => ({ ...f, nextFollowUpDate: e.target.value }))
+                  }
+                />
+              </div>
             </div>
-
-            <div className="space-y-1.5">
-              <Label>Priority</Label>
-              <Select
-                value={editForm.priority}
-                onValueChange={(v) => setEditForm((f) => ({ ...f, priority: v as DealPriority }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="high">High</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="low">Low</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="ed-vert" className="ledger-label">
+                  Vertical
+                </Label>
+                <Input
+                  id="ed-vert"
+                  value={editForm.vertical}
+                  onChange={(e) => setEditForm((f) => ({ ...f, vertical: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="ed-loc" className="ledger-label">
+                  Location
+                </Label>
+                <Input
+                  id="ed-loc"
+                  value={editForm.location}
+                  onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="ed-size" className="ledger-label">
+                  Team size
+                </Label>
+                <Input
+                  id="ed-size"
+                  value={editForm.teamSize}
+                  onChange={(e) => setEditForm((f) => ({ ...f, teamSize: e.target.value }))}
+                />
+              </div>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-owner">Deal owner</Label>
-              <Input
-                id="edit-owner"
-                value={editForm.owner}
-                onChange={(e) => setEditForm((f) => ({ ...f, owner: e.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-next-fu">Next follow-up date</Label>
-              <Input
-                id="edit-next-fu"
-                type="date"
-                value={editForm.nextFollowUpDate}
-                onChange={(e) => setEditForm((f) => ({ ...f, nextFollowUpDate: e.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-vertical">Agency vertical</Label>
-              <Input
-                id="edit-vertical"
-                value={editForm.vertical}
-                onChange={(e) => setEditForm((f) => ({ ...f, vertical: e.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-location">Location</Label>
-              <Input
-                id="edit-location"
-                value={editForm.location}
-                onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="edit-summary">Deal summary</Label>
+            <div className="space-y-1">
+              <Label htmlFor="ed-summary" className="ledger-label">
+                Editorial summary
+              </Label>
               <Textarea
-                id="edit-summary"
+                id="ed-summary"
                 value={editForm.summary}
                 onChange={(e) => setEditForm((f) => ({ ...f, summary: e.target.value }))}
                 className="min-h-[76px] text-xs"
               />
             </div>
           </div>
-
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setEditOpen(false)}>
               Cancel

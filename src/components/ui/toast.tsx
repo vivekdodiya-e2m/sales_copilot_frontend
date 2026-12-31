@@ -41,32 +41,34 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role={item.variant === 'destructive' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex items-start gap-2.5 rounded-lg border bg-white px-3.5 py-3 shadow-dropdown transition-all',
-              item.variant === 'success' && 'border-emerald-200',
-              item.variant === 'warning' && 'border-amber-200',
-              item.variant === 'destructive' && 'border-rose-200 bg-rose-50/95',
-              (!item.variant || item.variant === 'default') && 'border-border'
+              'pointer-events-auto flex items-start gap-2.5 rounded-md border bg-card px-3.5 py-3 shadow-dropdown transition-all border-l-[3px]',
+              item.variant === 'success' && 'border-border border-l-[#175B34]',
+              item.variant === 'warning' && 'border-border border-l-[#B46914]',
+              item.variant === 'destructive' && 'border-[#E8B8B0] border-l-destructive bg-[#FDF6F5]',
+              (!item.variant || item.variant === 'default') && 'border-border border-l-primary'
             )}
           >
             {item.variant === 'success' ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#175B34]" />
             ) : item.variant === 'warning' ? (
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B46914]" />
             ) : item.variant === 'destructive' ? (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
             ) : (
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+              <p className="text-xs font-semibold text-foreground">{item.title}</p>
               {item.description && (
-                <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{item.description}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
               )}
             </div>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="rounded-sm p-0.5 text-muted-foreground hover:bg-surface-recessed hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
             </button>

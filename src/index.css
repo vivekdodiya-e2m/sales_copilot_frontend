@@ -4,47 +4,93 @@
 
 @layer base {
   :root {
-    --background: 220 20% 98%;
-    --foreground: 222 47% 11%;
+    /* Forest & Sand Architectural Palette */
+    --background: 39 36% 92%;          /* Sunlit Warm Sand #F2ECE1 */
+    --foreground: 158 32% 11%;         /* Deep Forest Ink #13251E */
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 40 42% 96.5%;              /* Pale Linen Sand #FAF7F1 */
+    --card-foreground: 158 32% 11%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --surface-recessed: 38 30% 86.5%;  /* Warm Clay Sand #E7DFD0 */
+    --surface-hover: 39 34% 89.5%;     /* Soft Sand Hover #EEE7DA */
 
-    --primary: 239 58% 50%;
-    --primary-foreground: 0 0% 100%;
+    /* Deep Evergreen Forest Chrome */
+    --rail: 159 50% 11%;               /* Deep Evergreen #0E2A20 */
+    --rail-foreground: 40 36% 94%;     /* Warm Sand Parchment #F5F1E7 */
+    --rail-muted: 155 14% 66%;         /* Muted Sage Mist #9CB5AA */
+    --rail-border: 158 36% 19%;        /* Forest Hairline #1F4235 */
 
-    --secondary: 220 14% 95%;
-    --secondary-foreground: 222 47% 14%;
+    --popover: 40 44% 97.5%;
+    --popover-foreground: 158 32% 11%;
 
-    --muted: 220 14% 95%;
-    --muted-foreground: 215 16% 46%;
+    /* Dominant Brand: Deep Pine Forest */
+    --primary: 157 54% 19%;            /* Pine Forest #164A36 */
+    --primary-foreground: 40 40% 97%;
 
-    --accent: 239 60% 96%;
-    --accent-foreground: 239 58% 42%;
+    /* Restrained Signal Accent: Terracotta Clay */
+    --signal: 14 67% 43%;              /* Terracotta #B64323 */
+    --signal-foreground: 40 40% 97%;
 
-    --destructive: 0 65% 50%;
-    --destructive-foreground: 0 0% 100%;
+    --secondary: 38 28% 86%;           /* Sand Stone #E5DDD0 */
+    --secondary-foreground: 158 30% 14%;
 
-    --border: 220 13% 90%;
-    --input: 220 13% 86%;
-    --ring: 239 58% 50%;
+    --muted: 38 26% 87%;
+    --muted-foreground: 156 12% 38%;   /* High-contrast Olive-Slate #556D63 */
 
-    --radius: 0.5rem;
+    --accent: 155 30% 89%;             /* Soft Sage Wash #DAEBE3 */
+    --accent-foreground: 157 54% 18%;
+
+    --destructive: 9 68% 41%;          /* Deep Terracotta Red #B12F20 */
+    --destructive-foreground: 40 40% 97%;
+
+    /* Crisp Sand Hairlines */
+    --border: 37 22% 80%;              /* Sand Hairline #D8CFC0 */
+    --border-strong: 36 18% 66%;       /* Strong Sand Rule #B7AC9A */
+    --input: 37 20% 74%;
+    --ring: 157 54% 19%;
+
+    /* Cohesive Forest & Sand Stage Spectrum */
+    --status-lead-bg: 38 26% 88%;
+    --status-lead-fg: 34 18% 30%;
+    --status-lead-dot: 34 16% 48%;
+
+    --status-qualified-bg: 176 28% 88%;
+    --status-qualified-fg: 178 48% 21%;
+    --status-qualified-dot: 178 45% 32%;
+
+    --status-proposal-bg: 155 30% 88%;
+    --status-proposal-fg: 157 54% 18%;
+    --status-proposal-dot: 157 54% 25%;
+
+    --status-negotiation-bg: 36 68% 89%;
+    --status-negotiation-fg: 28 74% 26%;
+    --status-negotiation-dot: 32 76% 42%;
+
+    --status-won-bg: 146 38% 87%;
+    --status-won-fg: 150 62% 20%;
+    --status-won-dot: 150 58% 30%;
+
+    --status-lost-bg: 12 62% 91%;
+    --status-lost-fg: 9 66% 35%;
+    --status-lost-dot: 9 68% 44%;
+
+    /* Crisp Architectural Corner Radius (4px) */
+    --radius: 0.25rem;
   }
 
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground font-sans;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  html {
+    font-size: 16px;
   }
 
-  /* Restrained subtle scrollbars */
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "tnum" 1, "cv05" 1;
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -53,10 +99,35 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(220 13% 82%);
-    border-radius: 9999px;
+    background: hsl(36 18% 70%);
+    border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(220 13% 70%);
+    background: hsl(157 25% 45%);
+  }
+}
+
+@layer components {
+  .ledger-label {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground;
+  }
+
+  .editorial-heading {
+    @apply font-display font-bold tracking-[-0.03em] text-foreground;
+  }
+
+  .skeleton-bar {
+    @apply animate-pulse rounded-sm bg-secondary;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
