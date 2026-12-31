@@ -83,7 +83,7 @@ export function ContactsPage() {
         <div>
           <p className="ledger-label">Stakeholder Directory</p>
           <div className="mt-0.5 flex items-baseline gap-3">
-            <h1 className="editorial-heading text-3xl font-medium">Contacts</h1>
+            <h1 className="editorial-heading text-2xl sm:text-[28px]">Contacts</h1>
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {filteredContacts.length} of {contacts.length} records
             </span>
@@ -177,14 +177,14 @@ export function ContactsPage() {
                       onClick={() => setSelectedContact(contact)}
                       className="cursor-pointer transition-colors hover:bg-surface-hover/70"
                     >
-                      <td className="py-3.5 pl-4 pr-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-recessed font-mono text-[11px] font-medium text-foreground">
+                      <td className="py-2.5 pl-4 pr-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-recessed font-mono text-[10.5px] font-semibold text-foreground">
                             {getInitials(contact.name)}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-display text-[15px] font-medium text-foreground">
+                              <span className="text-[13px] font-bold text-foreground">
                                 {contact.name}
                               </span>
                               {isDuplicateName && (

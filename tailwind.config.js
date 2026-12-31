@@ -5,8 +5,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
-        sans: ['"IBM Plex Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Manrope', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['Manrope', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
@@ -63,9 +63,9 @@ export default {
         sm: '2px',
       },
       boxShadow: {
-        subtle: '0 1px 0 0 rgba(31, 28, 24, 0.05)',
-        card: '0 1px 2px 0 rgba(31, 28, 24, 0.06), 0 0 0 1px rgba(31, 28, 24, 0.03)',
-        dropdown: '0 10px 28px -6px rgba(31, 28, 24, 0.14), 0 2px 6px -2px rgba(31, 28, 24, 0.06)',
+        subtle: '0 1px 0 0 rgba(14, 42, 32, 0.06)',
+        card: '0 1px 3px 0 rgba(14, 42, 32, 0.08), 0 0 0 1px rgba(14, 42, 32, 0.04)',
+        dropdown: '0 12px 28px -6px rgba(14, 42, 32, 0.18), 0 2px 6px -2px rgba(14, 42, 32, 0.08)',
       },
     },
   },

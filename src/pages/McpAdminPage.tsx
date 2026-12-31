@@ -30,15 +30,15 @@ export function McpAdminPage() {
   return (
     <div className="min-h-full">
       {/* Precision Instrument Protocol Header Band */}
-      <section className="border-b border-rail-border bg-[#24211D] text-rail-foreground">
+      <section className="border-b border-rail-border bg-rail text-rail-foreground">
         <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 space-y-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#A8D5C2]">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#7ED1AE]">
                 Model Context Protocol · Live Server
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-3">
-                <h1 className="font-display text-3xl font-normal tracking-[-0.02em] text-rail-foreground">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-rail-foreground">
                   {mcpConfig.serverName}
                 </h1>
                 <span

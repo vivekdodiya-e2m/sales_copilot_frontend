@@ -64,6 +64,22 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
+const STAGE_STEPS: { id: DealStage; label: string; index: number }[] = [
+  { id: 'lead', label: '01 Lead', index: 0 },
+  { id: 'qualified', label: '02 Qualified', index: 1 },
+  { id: 'proposal', label: '03 Proposal', index: 2 },
+  { id: 'negotiation', label: '04 Negotiation', index: 3 },
+  { id: 'won', label: '05 Closed', index: 4 },
+]
+
+function getStageProgressIndex(stage: DealStage): number {
+  if (stage === 'lead') return 0
+  if (stage === 'qualified') return 1
+  if (stage === 'proposal') return 2
+  if (stage === 'negotiation') return 3
+  return 4
+}
+
 export function DealDetailPage() {
   const { dealId } = useParams<{ dealId: string }>()
   const navigate = useNavigate()
@@ -149,7 +165,7 @@ export function DealDetailPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
         <p className="ledger-label">Record not found</p>
-        <h1 className="editorial-heading text-2xl font-medium">Deal does not exist</h1>
+        <h1 className="editorial-heading text-2xl">Deal does not exist</h1>
         <p className="text-xs text-muted-foreground">
           No agency deal matches identifier <code className="font-mono">{dealId}</code>.
         </p>
@@ -329,43 +345,56 @@ export function DealDetailPage() {
   ]
 
   const followUpDiff = deal.nextFollowUpDate ? getDaysDiffFromToday(deal.nextFollowUpDate) : null
+  const stageIdx = getStageProgressIndex(deal.stage)
+  const latestNote = dealNotes[0]
+  const openFollowUpCount = dealFollowUps.filter((f) => !f.completed).length
 
   return (
     <div className="min-h-full">
-      {/* Full-width Editorial Dossier Header */}
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 space-y-5">
+      {/* ==================== DEEP FOREST DEAL MASTHEAD ==================== */}
+      <header className="border-b border-rail-border bg-rail text-rail-foreground">
+        <div className="mx-auto max-w-7xl px-4 py-5 lg:px-8 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/pipeline"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-rail-muted hover:text-rail-foreground transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Pipeline
+              All opportunities
             </Link>
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-              Dossier · {deal.id}
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#7ED1AE]">
+              DEAL BRIEF · {deal.id}
             </span>
           </div>
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-2 max-w-3xl">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="editorial-heading text-3xl sm:text-4xl font-medium leading-tight">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-rail-foreground">
                   {deal.agencyName}
                 </h1>
                 <StageBadge stage={deal.stage} />
-                <PriorityIndicator
-                  priority={deal.priority}
-                  className="rounded-sm border border-border bg-background px-2 py-0.5"
-                />
+                <span className="rounded-sm border border-rail-border bg-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] uppercase text-rail-muted">
+                  {deal.priority} priority
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">{deal.summary}</p>
+              <p className="font-mono text-xs text-rail-muted">
+                {deal.vertical} · {deal.teamSize} · {deal.location}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="mr-2 text-left lg:text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-rail-muted">
+                  Contract value
+                </p>
+                <p className="font-mono text-2xl font-semibold text-[#AEE3CA] tabular-nums leading-tight">
+                  {formatCurrency(deal.value)}
+                </p>
+              </div>
+
               <Select value={deal.stage} onValueChange={(v) => handleStageSelect(v as DealStage)}>
-                <SelectTrigger className="h-9 w-[160px] text-xs font-medium">
+                <SelectTrigger className="h-9 w-[155px] text-xs font-medium bg-white/[0.07] border-rail-border text-rail-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -378,7 +407,13 @@ export function DealDetailPage() {
                 </SelectContent>
               </Select>
 
-              <Button variant="outline" disabled={briefLoading} onClick={handleGenerateBrief}>
+              <Button
+                variant="secondary"
+                size="default"
+                className="bg-[#7ED1AE] text-[#0E2A20] border-transparent hover:bg-[#95DBBD] font-semibold"
+                disabled={briefLoading}
+                onClick={handleGenerateBrief}
+              >
                 {briefLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -387,76 +422,152 @@ export function DealDetailPage() {
                 Pre-call brief
               </Button>
 
-              <Button variant="outline" onClick={openEditDialog}>
+              <Button
+                variant="outline"
+                className="bg-transparent border-rail-border text-rail-foreground hover:bg-white/10 hover:text-rail-foreground"
+                onClick={openEditDialog}
+              >
                 <Pencil className="h-3.5 w-3.5" />
                 Edit
               </Button>
             </div>
           </div>
 
-          {/* Hairline 4-column Metadata Ledger */}
-          <div className="grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
-            <div>
-              <p className="ledger-label">Contract value</p>
-              <p className="mt-1 font-display text-2xl font-medium text-foreground tabular-nums leading-none">
-                {formatCurrency(deal.value)}
+          {/* Interactive 5-Stage Progression Rail */}
+          <div className="grid grid-cols-5 gap-1.5 pt-1" aria-label="Pipeline stage progression">
+            {STAGE_STEPS.map((step) => {
+              const reached = step.index <= stageIdx
+              const isCurrent = step.index === stageIdx
+              const isLostTerminal = step.index === 4 && deal.stage === 'lost'
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => handleStageSelect(step.id)}
+                  className="group text-left focus:outline-none"
+                >
+                  <div
+                    className={cn(
+                      'h-1.5 w-full rounded-[1px] transition-colors',
+                      isLostTerminal
+                        ? 'bg-signal'
+                        : reached
+                          ? 'bg-[#7ED1AE]'
+                          : 'bg-white/15 group-hover:bg-white/30'
+                    )}
+                  />
+                  <p
+                    className={cn(
+                      'mt-1.5 truncate font-mono text-[10px] uppercase tracking-wider',
+                      isCurrent
+                        ? isLostTerminal
+                          ? 'text-[#F5A898] font-semibold'
+                          : 'text-[#AEE3CA] font-semibold'
+                        : 'text-rail-muted group-hover:text-rail-foreground'
+                    )}
+                  >
+                    {step.index === 4 && isClosedStage(deal.stage)
+                      ? `05 ${STAGE_LABELS[deal.stage]}`
+                      : step.label}
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </header>
+
+      {/* ==================== EDITORIAL DEAL SUMMARY BAND ==================== */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 space-y-5">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Editorial Summary Lead Column */}
+            <div className="lg:col-span-8 border-l-4 border-primary pl-5 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="ledger-label text-primary">Editorial Deal Summary</span>
+                <span className="text-border-strong">·</span>
+                <span className="font-mono text-[10.5px] text-muted-foreground">
+                  Opened {formatDate(deal.createdAt)} · {dealNotes.length} notes logged
+                </span>
+              </div>
+              <p className="text-[15.5px] font-medium leading-[1.6] text-foreground">
+                {deal.summary}
               </p>
-            </div>
-            <div>
-              <p className="ledger-label">Primary contact</p>
-              <p className="mt-1 text-sm font-medium text-foreground">
-                {primaryContact?.name ?? '—'}
-              </p>
-              <p className="text-[11px] text-muted-foreground truncate">{primaryContact?.role}</p>
-            </div>
-            <div>
-              <p className="ledger-label">Next follow-up</p>
-              <p
-                className={cn(
-                  'mt-1 font-mono text-sm font-medium',
-                  !isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0
-                    ? 'text-signal'
-                    : !isClosedStage(deal.stage) && followUpDiff === 0
-                      ? 'text-[#8A4F0F]'
-                      : 'text-foreground'
-                )}
-              >
-                {deal.nextFollowUpDate ? formatDate(deal.nextFollowUpDate) : 'None scheduled'}
-              </p>
-              {!isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0 && (
-                <p className="font-mono text-[10.5px] text-signal">
-                  {Math.abs(followUpDiff)}d overdue
-                </p>
+              {latestNote && (
+                <div className="rounded-sm bg-surface-recessed/65 px-3.5 py-2.5 text-xs text-foreground/85 border border-border/80">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-primary mr-2">
+                    Latest touch ({formatShortDate(latestNote.date)})
+                  </span>
+                  <span className="line-clamp-2">{latestNote.content}</span>
+                </div>
               )}
-              {!isClosedStage(deal.stage) && followUpDiff === 0 && (
-                <p className="font-mono text-[10.5px] text-[#8A4F0F]">Due today</p>
+              {deal.closedReason && isClosedStage(deal.stage) && (
+                <div className="rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs text-foreground/90">
+                  <span className="font-semibold text-foreground">
+                    {deal.stage === 'won' ? 'Closing summary: ' : 'Loss reason: '}
+                  </span>
+                  {deal.closedReason}
+                </div>
               )}
             </div>
-            <div>
-              <p className="ledger-label">Deal owner</p>
-              <p className="mt-1 text-sm font-medium text-foreground">{deal.owner}</p>
-              <p className="font-mono text-[11px] text-muted-foreground">
-                Touch {formatShortDate(deal.lastInteractionDate)}
-              </p>
+
+            {/* Right Key Momentum Column */}
+            <div className="lg:col-span-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 divide-y divide-border text-xs">
+              <div className="pb-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Primary stakeholder</p>
+                  <p className="mt-0.5 text-sm font-bold text-foreground">
+                    {primaryContact?.name ?? '—'}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {primaryContact?.role} ·{' '}
+                    <span className="font-mono">{primaryContact?.id}</span>
+                  </p>
+                </div>
+                <PriorityIndicator priority={deal.priority} />
+              </div>
+
+              <div className="py-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Next commitment</p>
+                  <p
+                    className={cn(
+                      'mt-0.5 font-mono text-sm font-semibold',
+                      !isClosedStage(deal.stage) && followUpDiff !== null && followUpDiff < 0
+                        ? 'text-signal'
+                        : !isClosedStage(deal.stage) && followUpDiff === 0
+                          ? 'text-[#8A4F0F]'
+                          : 'text-foreground'
+                    )}
+                  >
+                    {deal.nextFollowUpDate ? formatDate(deal.nextFollowUpDate) : 'None scheduled'}
+                  </p>
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {openFollowUpCount} open
+                </span>
+              </div>
+
+              <div className="pt-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="ledger-label">Deal owner</p>
+                  <p className="mt-0.5 text-sm font-semibold text-foreground">{deal.owner}</p>
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Last touch {formatShortDate(deal.lastInteractionDate)}
+                </span>
+              </div>
             </div>
           </div>
 
-          {deal.closedReason && isClosedStage(deal.stage) && (
-            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3.5 py-2.5 text-xs text-foreground/85">
-              <span className="font-semibold text-foreground">
-                {deal.stage === 'won' ? 'Closing note: ' : 'Loss reason: '}
-              </span>
-              {deal.closedReason}
-            </div>
-          )}
-
+          {/* Expandable AI Pre-Call Brief Editorial Report */}
           {briefResult && (
-            <div className="rounded-sm border border-primary/30 border-l-[3px] border-l-primary bg-accent/45 p-4 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-sm border border-primary/30 border-l-4 border-l-primary bg-accent/45 p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 pb-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-primary" />
-                  <span className="font-display text-base font-medium text-foreground">
-                    Pre-call brief
+                  <span className="font-display text-sm font-bold text-foreground">
+                    AI Pre-Call Executive Brief
                   </span>
                   <Badge variant="outline" className="bg-card text-[10px]">
                     {briefResult.ai_insights.mode === 'cerebras'
@@ -467,34 +578,44 @@ export function DealDetailPage() {
                 <button
                   type="button"
                   onClick={() => setBriefResult(null)}
-                  className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                  className="font-mono text-[11px] text-muted-foreground hover:text-foreground"
                 >
-                  Dismiss
+                  Dismiss ×
                 </button>
               </div>
-              <p className="text-foreground/90 leading-relaxed">
+              <p className="text-[13.5px] font-medium text-foreground leading-relaxed">
                 {briefResult.ai_insights.executive_summary}
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                <div className="border-t border-border pt-2.5 space-y-1.5">
-                  <p className="ledger-label">Recommended talking points</p>
-                  <ul className="space-y-1.5 list-disc pl-4 text-foreground/90 leading-relaxed">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <p className="ledger-label text-primary">Talking points</p>
+                  <ol className="space-y-2">
                     {briefResult.ai_insights.talking_points.map((pt, i) => (
-                      <li key={i}>{pt}</li>
+                      <li key={i} className="flex gap-2.5 text-foreground/90 leading-relaxed">
+                        <span className="font-mono text-[11px] font-semibold text-primary shrink-0">
+                          0{i + 1}
+                        </span>
+                        <span>{pt}</span>
+                      </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
-                <div className="border-t border-[#E8CBA0] pt-2.5 space-y-1.5">
-                  <p className="ledger-label text-[#8A4F0F] flex items-center gap-1">
+                <div className="space-y-2">
+                  <p className="ledger-label text-signal flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3" />
                     Risk flags
                   </p>
                   {briefResult.ai_insights.risk_flags.length === 0 ? (
                     <p className="text-muted-foreground">No immediate risks detected.</p>
                   ) : (
-                    <ul className="space-y-1.5 list-disc pl-4 text-[#6E3E0B] leading-relaxed">
+                    <ul className="space-y-2">
                       {briefResult.ai_insights.risk_flags.map((rf, i) => (
-                        <li key={i}>{rf}</li>
+                        <li
+                          key={i}
+                          className="rounded-sm border border-[#E8B8B0] bg-[#FCECE9]/75 px-3 py-2 text-[#8D2419]"
+                        >
+                          {rf}
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -503,72 +624,59 @@ export function DealDetailPage() {
             </div>
           )}
         </div>
-      </header>
+      </section>
 
-      {/* Asymmetric Open 2-Pane Editorial Body (NO card boxes around every section) */}
+      {/* ==================== OPEN 2-PANE DOSSIER WORKSPACE ==================== */}
       <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left 4 cols: Company Dossier, Stakeholders & Open Follow-ups separated by hairlines */}
+          {/* Left 4 cols: Agency Specs, Stakeholders & Compact Follow-up Ledger */}
           <aside className="space-y-7 lg:col-span-4 lg:border-r lg:border-border lg:pr-7 text-xs">
-            {/* Company details */}
-            <section className="space-y-3">
-              <p className="ledger-label">Agency profile</p>
-              <dl className="divide-y divide-border border-y border-border">
+            <section className="space-y-2.5">
+              <p className="ledger-label">Account specification</p>
+              <dl className="divide-y divide-border border-y border-border bg-card px-3">
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <Building2 className="h-3.5 w-3.5" />
                     Vertical
                   </dt>
-                  <dd className="font-medium text-foreground text-right">{deal.vertical}</dd>
+                  <dd className="font-semibold text-foreground text-right">{deal.vertical}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <Users className="h-3.5 w-3.5" />
                     Team size
                   </dt>
-                  <dd className="font-medium text-foreground">{deal.teamSize}</dd>
+                  <dd className="font-semibold text-foreground">{deal.teamSize}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" />
                     Location
                   </dt>
-                  <dd className="font-medium text-foreground">{deal.location}</dd>
+                  <dd className="font-semibold text-foreground">{deal.location}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <Globe className="h-3.5 w-3.5" />
                     Website
                   </dt>
-                  <dd className="font-mono text-[11px] text-foreground">{deal.website}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-2 py-2.5">
-                  <dt className="text-muted-foreground">Opened</dt>
-                  <dd className="font-mono text-[11px] text-foreground">
-                    {formatDate(deal.createdAt)}
-                  </dd>
+                  <dd className="font-mono text-[11px] text-primary">{deal.website}</dd>
                 </div>
               </dl>
             </section>
 
-            {/* Stakeholders */}
-            <section className="space-y-3">
+            <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="ledger-label">Stakeholders ({dealContacts.length})</p>
-                <Link to="/contacts" className="text-[11px] font-medium text-primary hover:underline">
+                <Link to="/contacts" className="text-[11px] font-semibold text-primary hover:underline">
                   Directory →
                 </Link>
               </div>
-              <div className="space-y-2.5">
+              <div className="divide-y divide-border border-y border-border bg-card">
                 {dealContacts.map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded-sm border border-border bg-card p-3 space-y-1.5"
-                  >
+                  <div key={c.id} className="p-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-[15px] font-medium text-foreground">
-                        {c.name}
-                      </span>
+                      <span className="text-[13px] font-bold text-foreground">{c.name}</span>
                       {c.id === deal.primaryContactId && (
                         <Badge variant="default" className="text-[10px] px-1.5 py-0">
                           Primary
@@ -578,7 +686,7 @@ export function DealDetailPage() {
                     <p className="text-[11px] text-muted-foreground">
                       {c.role} · <span className="font-mono">{c.id}</span>
                     </p>
-                    <div className="space-y-1 pt-1 font-mono text-[11px] text-muted-foreground">
+                    <div className="space-y-1 pt-0.5 font-mono text-[11px] text-muted-foreground">
                       <p className="flex items-center gap-1.5 truncate">
                         <Mail className="h-3 w-3 shrink-0" />
                         <span className="truncate">{c.email}</span>
@@ -593,12 +701,9 @@ export function DealDetailPage() {
               </div>
             </section>
 
-            {/* Deal Follow-ups */}
-            <section className="space-y-3">
+            <section className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="ledger-label">
-                  Follow-ups ({dealFollowUps.filter((f) => !f.completed).length} open)
-                </p>
+                <p className="ledger-label">Follow-ups ({openFollowUpCount} open)</p>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -647,7 +752,7 @@ export function DealDetailPage() {
                         key={fu.id}
                         className={cn(
                           'flex items-start gap-2.5 p-3 transition-colors',
-                          fu.completed && 'opacity-60 bg-background/40'
+                          fu.completed && 'opacity-55 bg-background/40'
                         )}
                       >
                         <Checkbox
@@ -666,7 +771,7 @@ export function DealDetailPage() {
                         <div className="min-w-0 flex-1 space-y-1">
                           <p
                             className={cn(
-                              'text-xs leading-snug text-foreground',
+                              'text-xs font-medium leading-snug text-foreground',
                               fu.completed && 'line-through text-muted-foreground'
                             )}
                           >
@@ -695,7 +800,7 @@ export function DealDetailPage() {
                             )}
                             {fu.source === 'ai_extracted' && (
                               <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                                Extracted
+                                AI
                               </Badge>
                             )}
                           </div>
@@ -708,14 +813,14 @@ export function DealDetailPage() {
             </section>
           </aside>
 
-          {/* Right 8 cols: Editorial Chronological Call Notes Journal */}
+          {/* Right 8 cols: Call Notes Journal & Cerebras AI Extraction */}
           <section className="space-y-5 lg:col-span-8">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3.5">
               <div>
-                <p className="ledger-label">Conversation Journal</p>
-                <h2 className="editorial-heading text-2xl font-medium mt-0.5">
+                <p className="ledger-label">Conversation Log</p>
+                <h2 className="editorial-heading text-xl mt-0.5">
                   Call notes{' '}
-                  <span className="font-mono text-sm font-normal text-muted-foreground">
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
                     ({dealNotes.length})
                   </span>
                 </h2>
@@ -730,14 +835,13 @@ export function DealDetailPage() {
               </Button>
             </div>
 
-            {/* Plain-English Add Note Composer */}
             {composerOpen && (
-              <div className="rounded-sm border border-primary/30 border-l-[3px] border-l-primary bg-card p-4 space-y-3">
+              <div className="rounded-sm border border-primary/35 border-l-4 border-l-primary bg-card p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
-                    <span className="text-xs font-semibold text-foreground">
-                      New call note with Cerebras AI follow-up extraction
+                    <span className="text-xs font-bold text-foreground">
+                      Log call note with Cerebras AI follow-up extraction
                     </span>
                   </div>
                   <Badge variant="outline" className="text-[10px]">
@@ -748,28 +852,27 @@ export function DealDetailPage() {
                 <Textarea
                   value={noteDraft}
                   onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder={`Enter plain-English call notes for ${deal.agencyName}… e.g. "Spoke with ${primaryContact?.name ?? 'contact'}. They approved scope; send final redlines tomorrow and check in next Wednesday on onboarding."`}
+                  placeholder={`Enter plain-English call notes for ${deal.agencyName}…`}
                   className="min-h-[108px] text-xs leading-relaxed"
                 />
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="ledger-label mr-1">Sample note:</span>
+                  <span className="ledger-label mr-1">Sample:</span>
                   {sampleNotes.map((sample, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setNoteDraft(sample)}
-                      className="rounded-sm border border-border bg-background px-2 py-1 text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                      className="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
                     >
-                      Insert example {idx + 1}
+                      Use example {idx + 1}
                     </button>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
                   <p className="text-[11px] text-muted-foreground">
-                    Extracted follow-ups &amp; dates open in a review modal prior to PostgreSQL
-                    write.
+                    Extracted follow-ups open in a review modal prior to PostgreSQL write.
                   </p>
                   <div className="flex items-center gap-2">
                     <Button
@@ -806,26 +909,25 @@ export function DealDetailPage() {
               </div>
             )}
 
-            {/* Open editorial timeline */}
-            <div className="divide-y divide-border border-t border-border">
+            <div className="divide-y divide-border border-y border-border bg-card">
               {dealNotes.map((note) => (
-                <article key={note.id} className="py-5 space-y-3">
+                <article key={note.id} className="p-4 sm:p-5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          'h-2 w-2 rounded-full',
+                          'h-2 w-2 rounded-[1px]',
                           note.source === 'mcp_claude' ? 'bg-primary' : 'bg-border-strong'
                         )}
                       />
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
                         <User className="h-3.5 w-3.5 text-muted-foreground" />
                         {note.author}
                       </span>
                       {note.source === 'mcp_claude' && (
                         <Badge variant="default" className="text-[10px] py-0">
                           <Bot className="h-3 w-3" />
-                          Logged via Claude MCP
+                          Claude MCP
                         </Badge>
                       )}
                     </div>
@@ -840,7 +942,7 @@ export function DealDetailPage() {
                   </p>
 
                   {note.extractedActionItems.length > 0 && (
-                    <div className="ml-4 rounded-sm border border-border bg-card p-3 space-y-2">
+                    <div className="ml-4 rounded-sm border border-border bg-background/70 p-3 space-y-1.5">
                       <p className="ledger-label">
                         Confirmed action items ({note.extractedActionItems.length})
                       </p>
@@ -1022,7 +1124,7 @@ export function DealDetailPage() {
             </div>
             <div className="space-y-1">
               <Label htmlFor="ed-summary" className="ledger-label">
-                Summary
+                Editorial summary
               </Label>
               <Textarea
                 id="ed-summary"

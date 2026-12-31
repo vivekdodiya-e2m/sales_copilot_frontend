@@ -282,7 +282,7 @@ export function FollowUpsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
         <div>
           <p className="ledger-label">Commitment Ledger</p>
-          <h1 className="editorial-heading text-3xl font-medium mt-0.5">Follow-ups</h1>
+          <h1 className="editorial-heading text-2xl sm:text-[28px] mt-0.5">Follow-ups</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -319,7 +319,7 @@ export function FollowUpsPage() {
               )}
             >
               <p className="ledger-label">{tab.label}</p>
-              <p className={cn('font-display text-2xl font-medium tabular-nums mt-1', tab.numTone)}>
+              <p className={cn('font-mono text-2xl font-semibold tabular-nums mt-1', tab.numTone)}>
                 {tab.count}
               </p>
             </button>

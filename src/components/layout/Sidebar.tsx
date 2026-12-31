@@ -65,10 +65,10 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <aside className="flex h-full w-full flex-col bg-rail text-rail-foreground">
       <div className="border-b border-rail-border px-5 py-4">
-        <p className="font-display text-xl font-medium tracking-[-0.02em]">
-          Sales<span className="italic font-normal text-[#A8D5C2]">Pilot</span>
+        <p className="font-display text-lg font-extrabold tracking-[-0.03em]">SalesPilot</p>
+        <p className="mt-0.5 truncate font-mono text-[10.5px] text-rail-muted">
+          {settings.workspaceName}
         </p>
-        <p className="mt-0.5 truncate text-[11px] text-rail-muted">{settings.workspaceName}</p>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">

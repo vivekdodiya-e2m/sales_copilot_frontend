@@ -69,7 +69,7 @@ export function SettingsPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 space-y-8">
       <div className="border-b border-border pb-5">
         <p className="ledger-label">Administration</p>
-        <h1 className="editorial-heading text-3xl font-medium mt-0.5">Workspace Specification</h1>
+        <h1 className="editorial-heading text-2xl sm:text-[28px] mt-0.5">Workspace Specification</h1>
         <p className="mt-1 text-xs text-muted-foreground">
           PostgreSQL-backed workspace defaults, Cerebras AI cost accounting, and server guardrails.
         </p>
@@ -158,7 +158,7 @@ export function SettingsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 border border-border bg-card divide-y sm:divide-y-0 sm:divide-x divide-border">
             <div className="p-4">
               <p className="ledger-label">Total calls</p>
-              <p className="mt-1.5 font-display text-2xl font-medium text-foreground tabular-nums">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.totalCalls}
               </p>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
@@ -167,7 +167,7 @@ export function SettingsPage() {
             </div>
             <div className="p-4">
               <p className="ledger-label">Tokens</p>
-              <p className="mt-1.5 font-display text-2xl font-medium text-foreground tabular-nums">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.totalTokens.toLocaleString()}
               </p>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground truncate">
@@ -176,7 +176,7 @@ export function SettingsPage() {
             </div>
             <div className="p-4">
               <p className="ledger-label">Est. spend</p>
-              <p className="mt-1.5 font-display text-2xl font-medium text-foreground tabular-nums">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 ${aiUsage.totalEstimatedCostUsd.toFixed(5)}
               </p>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
@@ -185,7 +185,7 @@ export function SettingsPage() {
             </div>
             <div className="p-4">
               <p className="ledger-label">Avg latency</p>
-              <p className="mt-1.5 font-display text-2xl font-medium text-foreground tabular-nums">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.avgLatencyMs}ms
               </p>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">Timeout: 15s</p>

@@ -192,7 +192,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
               </SelectContent>
             </Select>
             {activeToolDef && (
-              <p className="text-[11px] text-slate-500 leading-relaxed pt-0.5">
+              <p className="text-[11px] text-muted-foreground leading-relaxed pt-0.5">
                 {activeToolDef.description}
               </p>
             )}
@@ -201,7 +201,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
           {selectedTool === 'search_deals' && (
             <div className="space-y-3 border-t border-border pt-4">
               <div className="flex flex-wrap gap-1.5">
-                <span className="text-[11px] text-slate-400 self-center mr-1">Presets:</span>
+                <span className="text-[11px] text-muted-foreground self-center mr-1">Presets:</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -433,7 +433,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
                     Error
                   </Badge>
                 )}
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
                   <Clock className="h-3 w-3" />
                   {result.latencyMs}ms
                 </span>
@@ -486,9 +486,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
               )}
 
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Request payload ({result.tool})
-                </p>
+                <p className="ledger-label">Request payload ({result.tool})</p>
                 <CodeBlock
                   title="tools/call request"
                   language="JSON"
@@ -509,9 +507,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Live JSON response
-                </p>
+                <p className="ledger-label">Live JSON response</p>
                 <CodeBlock
                   title="tools/call response"
                   language="JSON"

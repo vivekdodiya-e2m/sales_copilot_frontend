@@ -49,73 +49,100 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background text-foreground">
-      {/* Left 7 columns: Deep Architectural Editorial Brand Folio */}
-      <section className="relative flex flex-col justify-between bg-rail text-rail-foreground px-6 py-10 sm:px-12 lg:col-span-7 lg:px-16 lg:py-14 border-b lg:border-b-0 lg:border-r border-rail-border">
-        <div className="flex items-center justify-between border-b border-rail-border pb-5">
-          <span className="font-display text-2xl font-medium tracking-[-0.02em]">
-            Sales<span className="italic font-normal text-[#A8D5C2]">Pilot</span>
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-rail-muted">
-            Agency Deal Desk · v1.0
+      {/* Left 7 columns: Deep Evergreen Forest Architectural Folio */}
+      <section className="flex flex-col justify-between bg-rail text-rail-foreground px-6 py-9 sm:px-12 lg:col-span-7 lg:px-14 lg:py-12 border-b lg:border-b-0 lg:border-r border-rail-border">
+        <div className="flex items-center justify-between border-b border-rail-border pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[#7ED1AE]/15 border border-[#7ED1AE]/35 text-[#7ED1AE]">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <rect x="1.5" y="9" width="3" height="5.5" fill="currentColor" opacity="0.55" />
+                <rect x="6.5" y="5.5" width="3" height="9" fill="currentColor" opacity="0.8" />
+                <rect x="11.5" y="2" width="3" height="12.5" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="font-display text-lg font-extrabold tracking-[-0.03em]">
+              SalesPilot
+            </span>
+          </div>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-rail-muted">
+            Agency Revenue Desk · MCP 2025-03-26
           </span>
         </div>
 
-        <div className="my-12 lg:my-0 max-w-xl space-y-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8D5C2]">
-            B2B Agency Pipeline &amp; MCP Server
+        <div className="my-10 lg:my-0 max-w-xl space-y-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7ED1AE]">
+            Forest &amp; Sand Deal Workbench
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-normal leading-[1.08] tracking-[-0.025em] text-rail-foreground">
-            Every agency pitch, follow-up, and AI brief —{' '}
-            <span className="italic text-[#A8D5C2]">kept in strict order.</span>
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.06] tracking-[-0.035em] text-rail-foreground">
+            Pipeline visibility without CRM clutter.
           </h1>
           <p className="text-sm text-rail-muted leading-relaxed max-w-md">
-            Built for managing partners and business development leads who want calm pipeline
-            discipline, verified call-note extraction, and controlled Claude Desktop MCP access.
+            Compact opportunity ledgers, editorial pre-call briefs, Cerebras follow-up extraction,
+            and live Streamable HTTP MCP tools — all behind strict human confirmation gates.
           </p>
+
+          {/* Architectural Pipeline Spectrum Preview */}
+          <div className="rounded-sm border border-rail-border bg-white/[0.03] p-4 space-y-3">
+            <div className="flex items-center justify-between font-mono text-[10.5px] text-rail-muted">
+              <span>STAGE DISTRIBUTION SPECIMEN</span>
+              <span className="text-[#7ED1AE]">5 STAGES · PGVECTOR INDEXED</span>
+            </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-[2px] gap-[2px]">
+              <div className="bg-[#9E9484]" style={{ width: '19%' }} />
+              <div className="bg-[#4B8F8C]" style={{ width: '21%' }} />
+              <div className="bg-[#2D7A5C]" style={{ width: '26%' }} />
+              <div className="bg-[#CE8D34]" style={{ width: '20%' }} />
+              <div className="bg-[#6FCF97]" style={{ width: '14%' }} />
+            </div>
+            <div className="grid grid-cols-5 gap-2 font-mono text-[10px] text-rail-muted pt-0.5">
+              <span>LEAD</span>
+              <span>QUALIFIED</span>
+              <span>PROPOSAL</span>
+              <span>NEGOT.</span>
+              <span className="text-[#7ED1AE]">WON</span>
+            </div>
+          </div>
         </div>
 
-        {/* Architectural specification ledger */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-rail-border pt-6 text-xs">
           <div className="space-y-1">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
-              01 · Hybrid Retrieval
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
+              01 · pgvector
             </p>
-            <p className="text-rail-foreground/90 font-medium">PostgreSQL + pgvector</p>
+            <p className="font-semibold text-rail-foreground">Hybrid Retrieval</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              Semantic deal &amp; call-note lookup with duplicate-name disambiguation.
+              Semantic deal search with duplicate contact disambiguation.
             </p>
           </div>
           <div className="space-y-1">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
-              02 · Verified AI Writes
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
+              02 · Cerebras AI
             </p>
-            <p className="text-rail-foreground/90 font-medium">Cerebras qwen-3.8-27b</p>
+            <p className="font-semibold text-rail-foreground">qwen-3.8-27b</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              Schema-validated extraction staged for human review before save.
+              Validated JSON extraction staged before any DB write.
             </p>
           </div>
           <div className="space-y-1">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-rail-muted">
-              03 · Live Protocol
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
+              03 · MCP Server
             </p>
-            <p className="text-rail-foreground/90 font-medium">Streamable HTTP MCP</p>
+            <p className="font-semibold text-rail-foreground">Streamable HTTP</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              SHA-256 Bearer tokens, per-tool switches, and audit trails.
+              SHA-256 Bearer tokens, tool switches, and review queues.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Right 5 columns: Clean Archival Paper Sign-in Desk */}
+      {/* Right 5 columns: Warm Sand Linen Sign-in Desk */}
       <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-5 lg:px-14 bg-background">
-        <div className="mx-auto w-full max-w-sm space-y-8">
+        <div className="mx-auto w-full max-w-sm space-y-7">
           <div className="space-y-1.5">
-            <p className="ledger-label">Workspace Access</p>
-            <h2 className="font-display text-3xl font-normal tracking-[-0.02em] text-foreground">
-              Sign in to the desk
-            </h2>
+            <p className="ledger-label">Workspace Sign-In</p>
+            <h2 className="editorial-heading text-3xl leading-tight">Enter Deal Desk</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Authenticated via FastAPI JWT sessions against your workspace ledger.
+              FastAPI JWT session authentication backed by PostgreSQL.
             </p>
           </div>
 
@@ -160,11 +187,11 @@ export function LoginPage() {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10" disabled={submitting}>
+            <Button type="submit" className="w-full h-10 font-semibold" disabled={submitting}>
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Authenticating…
+                  Signing in…
                 </>
               ) : (
                 <>
@@ -175,13 +202,14 @@ export function LoginPage() {
             </Button>
           </form>
 
-          {/* Hairline-separated Demo Access block */}
-          <div className="border-t border-border pt-6 space-y-3">
+          <div className="border-t border-border pt-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="ledger-label">Seeded demo workspace</span>
-              <span className="font-mono text-[10.5px] text-primary">Admin · 25 deals</span>
+              <span className="ledger-label">Seeded demo access</span>
+              <span className="font-mono text-[10.5px] font-medium text-primary">
+                Admin · 25 deals
+              </span>
             </div>
-            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3 py-2.5 font-mono text-[11px] text-foreground/85 space-y-1">
+            <div className="rounded-sm border border-border bg-card px-3 py-2.5 font-mono text-[11px] text-foreground/85 space-y-1">
               <p>Email: {DEMO_EMAIL}</p>
               <p>Pass: {DEMO_PASSWORD}</p>
             </div>
@@ -189,7 +217,7 @@ export function LoginPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="w-full justify-between"
+              className="w-full justify-between font-medium"
               disabled={submitting}
               onClick={handleDemoSignIn}
             >

@@ -4,78 +4,77 @@
 
 @layer base {
   :root {
-    /* Warm Editorial Paper & Architectural Ink Surfaces */
-    --background: 40 24% 95%;
-    --foreground: 30 12% 11%;
+    /* Forest & Sand Architectural Palette */
+    --background: 39 36% 92%;          /* Sunlit Warm Sand #F2ECE1 */
+    --foreground: 158 32% 11%;         /* Deep Forest Ink #13251E */
 
-    --card: 42 36% 98.5%;
-    --card-foreground: 30 12% 11%;
+    --card: 40 42% 96.5%;              /* Pale Linen Sand #FAF7F1 */
+    --card-foreground: 158 32% 11%;
 
-    --surface-recessed: 38 18% 91%;
-    --surface-hover: 40 22% 93%;
+    --surface-recessed: 38 30% 86.5%;  /* Warm Clay Sand #E7DFD0 */
+    --surface-hover: 39 34% 89.5%;     /* Soft Sand Hover #EEE7DA */
 
-    /* Architectural Masthead / Console Ink */
-    --rail: 30 11% 11%;
-    --rail-foreground: 40 24% 93%;
-    --rail-muted: 36 10% 62%;
-    --rail-border: 30 9% 21%;
+    /* Deep Evergreen Forest Chrome */
+    --rail: 159 50% 11%;               /* Deep Evergreen #0E2A20 */
+    --rail-foreground: 40 36% 94%;     /* Warm Sand Parchment #F5F1E7 */
+    --rail-muted: 155 14% 66%;         /* Muted Sage Mist #9CB5AA */
+    --rail-border: 158 36% 19%;        /* Forest Hairline #1F4235 */
 
-    --popover: 42 36% 99%;
-    --popover-foreground: 30 12% 11%;
+    --popover: 40 44% 97.5%;
+    --popover-foreground: 158 32% 11%;
 
-    /* Dominant Brand: Deep Forest Spruce */
-    --primary: 161 52% 21%;
-    --primary-foreground: 42 36% 98%;
+    /* Dominant Brand: Deep Pine Forest */
+    --primary: 157 54% 19%;            /* Pine Forest #164A36 */
+    --primary-foreground: 40 40% 97%;
 
-    /* Restrained Signal Accent: Burnt Terracotta */
-    --signal: 14 66% 45%;
-    --signal-foreground: 42 36% 98%;
+    /* Restrained Signal Accent: Terracotta Clay */
+    --signal: 14 67% 43%;              /* Terracotta #B64323 */
+    --signal-foreground: 40 40% 97%;
 
-    --secondary: 38 16% 89%;
-    --secondary-foreground: 30 12% 14%;
+    --secondary: 38 28% 86%;           /* Sand Stone #E5DDD0 */
+    --secondary-foreground: 158 30% 14%;
 
-    --muted: 38 16% 90%;
-    --muted-foreground: 30 8% 42%;
+    --muted: 38 26% 87%;
+    --muted-foreground: 156 12% 38%;   /* High-contrast Olive-Slate #556D63 */
 
-    --accent: 161 28% 92%;
-    --accent-foreground: 161 52% 19%;
+    --accent: 155 30% 89%;             /* Soft Sage Wash #DAEBE3 */
+    --accent-foreground: 157 54% 18%;
 
-    /* Semantic Destructive */
-    --destructive: 8 68% 42%;
-    --destructive-foreground: 42 36% 98%;
+    --destructive: 9 68% 41%;          /* Deep Terracotta Red #B12F20 */
+    --destructive-foreground: 40 40% 97%;
 
-    /* Hairline Structural Borders */
-    --border: 36 14% 83%;
-    --border-strong: 35 12% 70%;
-    --input: 36 14% 78%;
-    --ring: 161 52% 21%;
+    /* Crisp Sand Hairlines */
+    --border: 37 22% 80%;              /* Sand Hairline #D8CFC0 */
+    --border-strong: 36 18% 66%;       /* Strong Sand Rule #B7AC9A */
+    --input: 37 20% 74%;
+    --ring: 157 54% 19%;
 
-    /* Semantic Status Tokens */
-    --status-lead-bg: 38 14% 91%;
-    --status-lead-fg: 30 9% 34%;
-    --status-lead-dot: 30 8% 52%;
+    /* Cohesive Forest & Sand Stage Spectrum */
+    --status-lead-bg: 38 26% 88%;
+    --status-lead-fg: 34 18% 30%;
+    --status-lead-dot: 34 16% 48%;
 
-    --status-qualified-bg: 194 34% 93%;
-    --status-qualified-fg: 194 56% 24%;
-    --status-qualified-dot: 194 52% 36%;
+    --status-qualified-bg: 176 28% 88%;
+    --status-qualified-fg: 178 48% 21%;
+    --status-qualified-dot: 178 45% 32%;
 
-    --status-proposal-bg: 161 30% 92%;
-    --status-proposal-fg: 161 52% 20%;
-    --status-proposal-dot: 161 52% 28%;
+    --status-proposal-bg: 155 30% 88%;
+    --status-proposal-fg: 157 54% 18%;
+    --status-proposal-dot: 157 54% 25%;
 
-    --status-negotiation-bg: 38 72% 92%;
-    --status-negotiation-fg: 30 78% 28%;
-    --status-negotiation-dot: 34 80% 44%;
+    --status-negotiation-bg: 36 68% 89%;
+    --status-negotiation-fg: 28 74% 26%;
+    --status-negotiation-dot: 32 76% 42%;
 
-    --status-won-bg: 142 38% 92%;
-    --status-won-fg: 146 60% 22%;
-    --status-won-dot: 146 56% 34%;
+    --status-won-bg: 146 38% 87%;
+    --status-won-fg: 150 62% 20%;
+    --status-won-dot: 150 58% 30%;
 
-    --status-lost-bg: 10 64% 94%;
-    --status-lost-fg: 8 66% 36%;
-    --status-lost-dot: 8 68% 46%;
+    --status-lost-bg: 12 62% 91%;
+    --status-lost-fg: 9 66% 35%;
+    --status-lost-dot: 9 68% 44%;
 
-    /* Sharp Swiss Corner Radius (4px) */
+    /* Crisp Architectural Corner Radius (4px) */
     --radius: 0.25rem;
   }
 
@@ -89,10 +88,9 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-feature-settings: "tnum" 1, "ss01" 1;
+    font-feature-settings: "tnum" 1, "cv05" 1;
   }
 
-  /* Restrained archival scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -101,21 +99,21 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(35 12% 76%);
+    background: hsl(36 18% 70%);
     border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(35 12% 62%);
+    background: hsl(157 25% 45%);
   }
 }
 
 @layer components {
   .ledger-label {
-    @apply text-[10.5px] font-medium uppercase tracking-[0.09em] text-muted-foreground;
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground;
   }
 
   .editorial-heading {
-    @apply font-display tracking-[-0.02em] text-foreground;
+    @apply font-display font-bold tracking-[-0.03em] text-foreground;
   }
 
   .skeleton-bar {

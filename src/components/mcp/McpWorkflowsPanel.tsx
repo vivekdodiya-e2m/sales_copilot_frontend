@@ -217,7 +217,7 @@ export function McpWorkflowsPanel() {
         </CardHeader>
         <CardContent className="p-4">
           {pendingConfirmations.length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500">
+            <p className="py-4 text-center text-xs text-muted-foreground">
               No pending AI/MCP writes waiting for review.
             </p>
           ) : (
@@ -225,20 +225,20 @@ export function McpWorkflowsPanel() {
               {pendingConfirmations.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-2 rounded-md border border-amber-200/80 bg-amber-50/40 p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/65 p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-foreground">
                         {item.agencyName || item.dealId}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500">{item.dealId}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">{item.dealId}</span>
                       <Badge variant="warning" className="text-[10px]">
                         {item.extractionMode === 'cerebras' ? 'Cerebras AI' : 'Fallback'}
                       </Badge>
-                      <span className="text-[11px] text-slate-400">by {item.createdBy}</span>
+                      <span className="text-[11px] text-muted-foreground">by {item.createdBy}</span>
                     </div>
-                    <p className="text-slate-600 line-clamp-2">
+                    <p className="text-foreground/80 line-clamp-2">
                       {item.payload.noteContent || 'Staged MCP payload'}
                     </p>
                   </div>
@@ -385,13 +385,13 @@ export function McpWorkflowsPanel() {
               </Button>
             </div>
 
-            <div className="lg:col-span-7 rounded-lg border border-border bg-slate-50/70 p-4 space-y-3.5">
+            <div className="lg:col-span-7 rounded-sm border border-border bg-surface-recessed/55 p-4 space-y-3.5">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <Bot className="h-4 w-4 text-primary" />
                   MCP Write Confirmation Gate
                 </span>
-                <Badge variant="outline" className="text-[10px] bg-white">
+                <Badge variant="outline" className="text-[10px] bg-card">
                   {wf1Phase === 'idle' && 'Ready'}
                   {wf1Phase === 'running' && 'Extracting…'}
                   {wf1Phase === 'awaiting_confirmation' && 'Awaiting user confirmation'}
@@ -401,35 +401,35 @@ export function McpWorkflowsPanel() {
               </div>
 
               {wf1Phase === 'idle' && (
-                <div className="py-8 text-center text-xs text-slate-500">
-                  Click <strong>Run live MCP log_call_note</strong> to extract structured follow-ups
+                <div className="py-8 text-center text-xs text-muted-foreground">
+                  Click <strong className="text-foreground">Run live MCP log_call_note</strong> to extract structured follow-ups
                   via the FastAPI backend and stage them for confirmation.
                 </div>
               )}
 
               {wf1Phase !== 'idle' && (
                 <div className="space-y-3 text-xs">
-                  <div className="rounded-md border border-slate-200 bg-slate-900 px-3 py-2 font-mono text-[11px] text-slate-200">
-                    <span className="text-[#A8D5C2]">tool_use</span> log_call_note(deal_id=&quot;
+                  <div className="rounded-sm border border-rail-border bg-rail px-3 py-2 font-mono text-[11px] text-rail-foreground">
+                    <span className="text-[#8AC4A6]">tool_use</span> log_call_note(deal_id=&quot;
                     {wf1Deal?.id}&quot;) →{' '}
-                    <span className="text-amber-300">
+                    <span className="text-[#E9B973]">
                       status: confirmation_required (persisted: false)
                     </span>
                   </div>
 
                   {wf1Phase === 'awaiting_confirmation' && (
-                    <div className="rounded-md border border-amber-200 bg-white p-3.5 space-y-3 shadow-subtle">
-                      <p className="font-semibold text-slate-900">
+                    <div className="rounded-sm border border-[#E8CBA0] bg-card p-3.5 space-y-3">
+                      <p className="font-semibold text-foreground">
                         Review extracted follow-ups for {wf1Deal?.agencyName} ({wf1Deal?.id}):
                       </p>
                       <div className="space-y-2">
                         {wf1Extracted.map((item) => (
                           <div
                             key={item.id}
-                            className="rounded border border-slate-200 bg-slate-50/70 px-3 py-2 space-y-1"
+                            className="rounded-sm border border-border bg-surface-recessed/55 px-3 py-2 space-y-1"
                           >
-                            <p className="font-medium text-slate-800">{item.description}</p>
-                            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                            <p className="font-medium text-foreground">{item.description}</p>
+                            <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
                                 Due {formatDate(item.dueDate)}
@@ -464,9 +464,9 @@ export function McpWorkflowsPanel() {
                   )}
 
                   {wf1Phase === 'confirmed' && wf1SavedInfo && (
-                    <div className="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-900 space-y-2">
+                    <div className="rounded-sm border border-[#B5D6C0] bg-[#E3F1E8]/80 p-3 text-[#154A2C] space-y-2">
                       <p className="font-semibold inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 text-[#1B6B46]" />
                         Confirmed and persisted to PostgreSQL ({wf1SavedInfo.noteId})
                       </p>
                       <div className="flex items-center gap-4 text-xs font-medium">
@@ -484,8 +484,8 @@ export function McpWorkflowsPanel() {
                   )}
 
                   {wf1Phase === 'cancelled' && (
-                    <div className="rounded-md border border-slate-200 bg-white p-3 text-slate-600 flex items-center gap-2">
-                      <XCircle className="h-4 w-4 text-slate-400 shrink-0" />
+                    <div className="rounded-sm border border-border bg-card p-3 text-muted-foreground flex items-center gap-2">
+                      <XCircle className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span>Cancelled by user. Zero records were written to PostgreSQL.</span>
                     </div>
                   )}
@@ -565,10 +565,10 @@ export function McpWorkflowsPanel() {
                     type="button"
                     onClick={() => setWf2ProposedStage('won')}
                     className={cn(
-                      'rounded-md border px-3 py-2 text-xs font-medium transition-colors',
+                      'rounded-sm border px-3 py-2 text-xs font-semibold transition-colors',
                       wf2ProposedStage === 'won'
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-border bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-[#B5D6C0] bg-[#E3F1E8] text-[#154A2C]'
+                        : 'border-border bg-card text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                     )}
                   >
                     Mark as Won
@@ -577,10 +577,10 @@ export function McpWorkflowsPanel() {
                     type="button"
                     onClick={() => setWf2ProposedStage('lost')}
                     className={cn(
-                      'rounded-md border px-3 py-2 text-xs font-medium transition-colors',
+                      'rounded-sm border px-3 py-2 text-xs font-semibold transition-colors',
                       wf2ProposedStage === 'lost'
-                        ? 'border-rose-300 bg-rose-50 text-rose-800'
-                        : 'border-border bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-[#E8B8B0] bg-[#FBE9E6] text-[#9A2E1E]'
+                        : 'border-border bg-card text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                     )}
                   >
                     Mark as Lost
@@ -603,30 +603,30 @@ export function McpWorkflowsPanel() {
               </Button>
             </div>
 
-            <div className="lg:col-span-7 rounded-lg border border-border bg-slate-50/70 p-4 space-y-3.5 text-xs">
+            <div className="lg:col-span-7 rounded-sm border border-border bg-surface-recessed/55 p-4 space-y-3.5 text-xs">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                   <Bot className="h-4 w-4 text-primary" />
                   Stage Transition Guardrail
                 </span>
-                <Badge variant="outline" className="text-[10px] bg-white font-mono">
+                <Badge variant="outline" className="text-[10px] bg-card font-mono">
                   {wf2Deal?.id}
                 </Badge>
               </div>
 
               {wf2Deal && (
-                <div className="rounded-md border border-border bg-white p-3.5 space-y-2.5">
+                <div className="rounded-sm border border-border bg-card p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-slate-900">{wf2Deal.agencyName}</p>
-                      <p className="text-[11px] text-slate-500">
-                        Unique ID <code className="font-mono text-slate-700">{wf2Deal.id}</code> ·{' '}
+                      <p className="font-semibold text-foreground">{wf2Deal.agencyName}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Unique ID <code className="font-mono text-foreground">{wf2Deal.id}</code> ·{' '}
                         Contact: {wf2Contact?.name} · {formatCurrency(wf2Deal.value)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <StageBadge stage={wf2Deal.stage} />
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                       <StageBadge stage={wf2ProposedStage} />
                     </div>
                   </div>
@@ -634,9 +634,9 @@ export function McpWorkflowsPanel() {
               )}
 
               {wf2Phase === 'confirmed' && wf2AppliedOutcome && (
-                <div className="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-900 space-y-1.5">
+                <div className="rounded-sm border border-[#B5D6C0] bg-[#E3F1E8]/80 p-3 text-[#154A2C] space-y-1.5">
                   <p className="font-semibold inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 text-[#1B6B46]" />
                     Confirmed: {wf2Deal?.agencyName} moved to {STAGE_LABELS[wf2AppliedOutcome]}
                   </p>
                   <Link to="/pipeline" className="text-xs font-medium text-primary hover:underline">
@@ -646,11 +646,11 @@ export function McpWorkflowsPanel() {
               )}
 
               {wf2Phase === 'cancelled' && (
-                <div className="rounded-md border border-slate-200 bg-white p-3 text-slate-600 flex items-center gap-2">
-                  <XCircle className="h-4 w-4 text-slate-400 shrink-0" />
+                <div className="rounded-sm border border-border bg-card p-3 text-muted-foreground flex items-center gap-2">
+                  <XCircle className="h-4 w-4 text-muted-foreground shrink-0" />
                   <span>
-                    Cancelled by user. <strong>{wf2Deal?.agencyName}</strong> remains in{' '}
-                    <strong>{wf2Deal ? STAGE_LABELS[wf2Deal.stage] : ''}</strong>.
+                    Cancelled by user. <strong className="text-foreground">{wf2Deal?.agencyName}</strong> remains in{' '}
+                    <strong className="text-foreground">{wf2Deal ? STAGE_LABELS[wf2Deal.stage] : ''}</strong>.
                   </span>
                 </div>
               )}

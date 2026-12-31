@@ -90,14 +90,14 @@ export function WonLostConfirmDialog({
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="ledger-label">Agency</p>
-              <p className="font-display text-base font-medium text-foreground mt-0.5">
+              <p className="font-display text-base font-bold text-foreground mt-0.5">
                 {deal.agencyName}
               </p>
               <p className="text-xs text-muted-foreground font-mono mt-0.5">{deal.id}</p>
             </div>
             <div className="text-right">
               <p className="ledger-label">Deal value</p>
-              <p className="font-display text-base font-medium text-foreground mt-0.5 tabular-nums">
+              <p className="font-display text-base font-bold text-foreground mt-0.5 tabular-nums">
                 {formatCurrency(deal.value)}
               </p>
             </div>
@@ -117,16 +117,16 @@ export function WonLostConfirmDialog({
 
           {allowOutcomeToggle && (
             <div className="space-y-1.5">
-              <Label className="text-[11px] text-slate-500">Select closed outcome</Label>
+              <Label className="text-[11px] text-muted-foreground">Select closed outcome</Label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedOutcome('won')}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-colors',
+                    'flex items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors',
                     selectedOutcome === 'won'
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 shadow-subtle'
-                      : 'border-border bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'border-[#B5D6C0] bg-[#E3F1E8] text-[#154A2C]'
+                      : 'border-border bg-card text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -136,10 +136,10 @@ export function WonLostConfirmDialog({
                   type="button"
                   onClick={() => setSelectedOutcome('lost')}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-colors',
+                    'flex items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors',
                     selectedOutcome === 'lost'
-                      ? 'border-rose-300 bg-rose-50 text-rose-800 shadow-subtle'
-                      : 'border-border bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'border-[#E8B8B0] bg-[#FBE9E6] text-[#9A2E1E]'
+                      : 'border-border bg-card text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                   )}
                 >
                   <XCircle className="h-3.5 w-3.5" />
@@ -167,8 +167,8 @@ export function WonLostConfirmDialog({
           />
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-slate-500">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#B46914]" />
           <span>
             This will move <strong>{deal.agencyName}</strong> from {STAGE_LABELS[deal.stage]} to{' '}
             <strong>{STAGE_LABELS[selectedOutcome]}</strong> across your pipeline.

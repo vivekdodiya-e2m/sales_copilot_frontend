@@ -146,12 +146,19 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             <Menu className="h-4 w-4" />
           </button>
 
-          <Link to="/pipeline" className="flex items-baseline gap-2.5 group">
-            <span className="font-display text-[20px] font-medium tracking-[-0.02em] text-rail-foreground">
-              Sales<span className="italic font-normal text-[#A8D5C2]">Pilot</span>
+          <Link to="/pipeline" className="flex items-center gap-2.5 group">
+            <span className="flex h-6 w-6 items-center justify-center rounded-sm bg-[#7ED1AE]/15 border border-[#7ED1AE]/35 text-[#7ED1AE]">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <rect x="1.5" y="9" width="3" height="5.5" fill="currentColor" opacity="0.55" />
+                <rect x="6.5" y="5.5" width="3" height="9" fill="currentColor" opacity="0.8" />
+                <rect x="11.5" y="2" width="3" height="12.5" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="font-display text-[16px] font-extrabold tracking-[-0.03em] text-rail-foreground">
+              SalesPilot
             </span>
             <span className="hidden xl:inline-block h-3.5 w-px bg-rail-border" />
-            <span className="hidden xl:inline-block max-w-[155px] truncate text-[11px] text-rail-muted">
+            <span className="hidden xl:inline-block max-w-[155px] truncate font-mono text-[10.5px] text-rail-muted">
               {settings.workspaceName}
             </span>
           </Link>
@@ -167,7 +174,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 cn(
                   'relative inline-flex items-center gap-2 px-3 text-[12.5px] font-medium transition-colors',
                   isActive
-                    ? 'text-rail-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[#7EC4A7]'
+                    ? 'text-rail-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[#7ED1AE]'
                     : 'text-rail-muted hover:text-rail-foreground'
                 )
               }
