@@ -25,7 +25,7 @@ interface FollowUpReviewModalProps {
   noteContent: string
   initialItems: ExtractedActionItem[]
   source?: 'manual' | 'mcp_claude'
-  extractionMode?: 'cerebras' | 'fallback'
+  extractionMode?: 'groq' | 'fallback'
   modelName?: string
   latencyMs?: number
   estimatedCostUsd?: number
@@ -44,7 +44,7 @@ export function FollowUpReviewModal({
   noteContent,
   initialItems,
   source = 'manual',
-  extractionMode = 'cerebras',
+  extractionMode = 'groq',
   modelName,
   latencyMs,
   estimatedCostUsd,
@@ -116,11 +116,11 @@ export function FollowUpReviewModal({
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               <Badge
-                variant={extractionMode === 'cerebras' ? 'default' : 'warning'}
+                variant={extractionMode === 'groq' ? 'default' : 'warning'}
                 className="text-[10px]"
               >
-                {extractionMode === 'cerebras'
-                  ? `Cerebras · ${modelName || 'qwen-3.8-27b'}`
+                {extractionMode === 'groq'
+                  ? `Groq · ${modelName || 'openai/gpt-oss-20b'}`
                   : 'Validated Fallback'}
               </Badge>
               {typeof latencyMs === 'number' && latencyMs > 0 && (

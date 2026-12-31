@@ -98,7 +98,7 @@ export interface ExtractNoteResult {
   dealId: string
   agencyName: string
   persisted: boolean
-  extractionMode: 'cerebras' | 'fallback'
+  extractionMode: 'groq' | 'fallback'
   model: string
   promptVersion: string
   latencyMs: number
@@ -138,7 +138,7 @@ export interface PreCallBriefResult {
     content: string
   }[]
   ai_insights: {
-    mode: 'cerebras' | 'fallback'
+    mode: 'groq' | 'fallback'
     model: string
     prompt_version: string
     estimated_cost_usd: number
@@ -221,11 +221,11 @@ export interface ActivityEvent {
 
 export interface AiUsageSummary {
   totalCalls: number
-  cerebrasCalls: number
+  groqCalls: number
   fallbackCalls: number
   totalTokens: number
   totalEstimatedCostUsd: number
   avgLatencyMs: number
   configuredModel: string
-  cerebrasConfigured: boolean
+  groqConfigured: boolean
 }

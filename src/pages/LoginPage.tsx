@@ -77,7 +77,7 @@ export function LoginPage() {
             Pipeline visibility without CRM clutter.
           </h1>
           <p className="text-sm text-rail-muted leading-relaxed max-w-md">
-            Compact opportunity ledgers, editorial pre-call briefs, Cerebras follow-up extraction,
+            Compact opportunity ledgers, editorial pre-call briefs, Groq follow-up extraction,
             and live Streamable HTTP MCP tools — all behind strict human confirmation gates.
           </p>
 
@@ -116,9 +116,9 @@ export function LoginPage() {
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
-              02 · Cerebras AI
+              02 · Groq AI
             </p>
-            <p className="font-semibold text-rail-foreground">qwen-3.8-27b</p>
+            <p className="font-semibold text-rail-foreground">openai/gpt-oss-20b</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
               Validated JSON extraction staged before any DB write.
             </p>

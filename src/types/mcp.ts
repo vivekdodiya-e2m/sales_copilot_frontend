@@ -80,7 +80,7 @@ export interface McpExecutionResult {
     dealId: string
     agencyName: string
     noteContent: string
-    extractionMode: 'cerebras' | 'fallback'
+    extractionMode: 'groq' | 'fallback'
     extractedItems: ExtractedActionItem[]
   }
 }

@@ -2,7 +2,7 @@
 
 Responsive React 18 + TypeScript + Vite + Tailwind web application for **SalesPilot**, connected to the companion FastAPI + PostgreSQL (`pgvector`) backend repository [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
-> **Polyrepo Architecture:** This repository ([`sales_copilot_frontend`](https://github.com/vivekdodiya-e2m/sales_copilot_frontend)) contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Cerebras (`qwen-3.8-27b`) AI calls, and the Streamable HTTP `/mcp` server live in [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
+> **Polyrepo Architecture:** This repository ([`sales_copilot_frontend`](https://github.com/vivekdodiya-e2m/sales_copilot_frontend)) contains only the frontend web app (deployable directly to Vercel). All REST endpoints, JWT auth, PostgreSQL + `pgvector` tables, Groq (`openai/gpt-oss-20b`) AI calls, and the Streamable HTTP `/mcp` server live in [**`sales_copilot_backend`**](https://github.com/vivekdodiya-e2m/sales_copilot_backend).
 
 ---
 

@@ -71,7 +71,7 @@ export function SettingsPage() {
         <p className="ledger-label">Administration</p>
         <h1 className="editorial-heading text-2xl sm:text-[28px] mt-0.5">Workspace Specification</h1>
         <p className="mt-1 text-xs text-muted-foreground">
-          PostgreSQL-backed workspace defaults, Cerebras AI cost accounting, and server guardrails.
+          PostgreSQL-backed workspace defaults, Groq AI cost accounting, and server guardrails.
         </p>
       </div>
 
@@ -119,7 +119,7 @@ export function SettingsPage() {
               className="font-mono text-xs bg-surface-recessed/70"
             />
             <p className="text-[11px] text-muted-foreground">
-              All business logic, Cerebras AI calls, pgvector embeddings, and secrets execute on
+              All business logic, Groq AI calls, pgvector embeddings, and secrets execute on
               the server.
             </p>
           </div>
@@ -144,12 +144,12 @@ export function SettingsPage() {
             AI inference &amp; cost ledger
           </h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Server-side Cerebras Cloud SDK telemetry metered per call in{' '}
+            Server-side Groq Python SDK telemetry metered per call in{' '}
             <code className="font-mono text-[11px]">ai_usage_logs</code>.
           </p>
-          <Badge variant={aiUsage.cerebrasConfigured ? 'success' : 'warning'}>
-            {aiUsage.cerebrasConfigured
-              ? `Cerebras Live (${aiUsage.configuredModel})`
+          <Badge variant={aiUsage.groqConfigured ? 'success' : 'warning'}>
+            {aiUsage.groqConfigured
+              ? `Groq Live (${aiUsage.configuredModel})`
               : 'Fallback Mode (Key Unset)'}
           </Badge>
         </div>
@@ -162,7 +162,7 @@ export function SettingsPage() {
                 {aiUsage.totalCalls}
               </p>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
-                {aiUsage.cerebrasCalls} AI · {aiUsage.fallbackCalls} fb
+                {aiUsage.groqCalls} AI · {aiUsage.fallbackCalls} fb
               </p>
             </div>
             <div className="p-4">

@@ -570,8 +570,8 @@ export function DealDetailPage() {
                     AI Pre-Call Executive Brief
                   </span>
                   <Badge variant="outline" className="bg-card text-[10px]">
-                    {briefResult.ai_insights.mode === 'cerebras'
-                      ? `Cerebras · ${briefResult.ai_insights.model}`
+                    {briefResult.ai_insights.mode === 'groq'
+                      ? `Groq · ${briefResult.ai_insights.model}`
                       : 'Deterministic Synthesis'}
                   </Badge>
                 </div>
@@ -813,7 +813,7 @@ export function DealDetailPage() {
             </section>
           </aside>
 
-          {/* Right 8 cols: Call Notes Journal & Cerebras AI Extraction */}
+          {/* Right 8 cols: Call Notes Journal & Groq AI Extraction */}
           <section className="space-y-5 lg:col-span-8">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3.5">
               <div>
@@ -841,7 +841,7 @@ export function DealDetailPage() {
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs font-bold text-foreground">
-                      Log call note with Cerebras AI follow-up extraction
+                      Log call note with Groq AI follow-up extraction
                     </span>
                   </div>
                   <Badge variant="outline" className="text-[10px]">

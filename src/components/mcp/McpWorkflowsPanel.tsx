@@ -62,7 +62,7 @@ export function McpWorkflowsPanel() {
   )
   const [wf1Phase, setWf1Phase] = useState<Workflow1Phase>('idle')
   const [wf1ConfirmationId, setWf1ConfirmationId] = useState<string | null>(null)
-  const [wf1Mode, setWf1Mode] = useState<'cerebras' | 'fallback'>('cerebras')
+  const [wf1Mode, setWf1Mode] = useState<'groq' | 'fallback'>('groq')
   const [wf1Extracted, setWf1Extracted] = useState<ExtractedActionItem[]>([])
   const [wf1ReviewOpen, setWf1ReviewOpen] = useState(false)
   const [wf1Saving, setWf1Saving] = useState(false)
@@ -234,7 +234,7 @@ export function McpWorkflowsPanel() {
                       </span>
                       <span className="font-mono text-[11px] text-muted-foreground">{item.dealId}</span>
                       <Badge variant="warning" className="text-[10px]">
-                        {item.extractionMode === 'cerebras' ? 'Cerebras AI' : 'Fallback'}
+                        {item.extractionMode === 'groq' ? 'Groq AI' : 'Fallback'}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground">by {item.createdBy}</span>
                     </div>
@@ -274,7 +274,7 @@ export function McpWorkflowsPanel() {
             Interactive end-to-end human-in-the-loop verification
           </p>
           <p className="mt-0.5 leading-relaxed text-muted-foreground">
-            Exercise both live write guardrails directly against PostgreSQL and Cerebras AI.
+            Exercise both live write guardrails directly against PostgreSQL and Groq AI.
             Confirming commits changes across Pipeline, Deal Dossier, and Follow-ups; cancelling
             writes nothing.
           </p>
@@ -290,7 +290,7 @@ export function McpWorkflowsPanel() {
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-sm bg-accent border border-primary/25 font-mono text-[11px] font-semibold text-primary">
                   1
                 </span>
-                Workflow 1: Logging a call note through MCP + Cerebras AI
+                Workflow 1: Logging a call note through MCP + Groq AI
               </CardTitle>
               <CardDescription className="mt-1">
                 Calls live <code className="font-mono text-[11px]">log_call_note</code>, extracts
@@ -686,7 +686,7 @@ export function McpWorkflowsPanel() {
           defaultOwner={activePendingDeal?.owner ?? 'Ananya Menon'}
           noteContent={activePending.payload.noteContent ?? ''}
           initialItems={activePending.payload.extractedItems ?? []}
-          extractionMode={activePending.extractionMode === 'cerebras' ? 'cerebras' : 'fallback'}
+          extractionMode={activePending.extractionMode === 'groq' ? 'groq' : 'fallback'}
           saving={savingQueueItem}
           source="mcp_claude"
           onConfirm={async (confirmedItems) => {

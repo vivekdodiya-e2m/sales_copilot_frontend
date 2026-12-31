@@ -160,7 +160,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
             <div>
               <CardTitle>Live MCP tool tester</CardTitle>
               <CardDescription className="mt-1">
-                Execute real FastAPI MCP tool calls against PostgreSQL + pgvector + Cerebras AI.
+                Execute real FastAPI MCP tool calls against PostgreSQL + pgvector + Groq AI.
               </CardDescription>
             </div>
             <Badge variant="success" className="text-[10px]">
@@ -338,7 +338,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
               </div>
               <p className="text-[11px] text-[#6E3E0B] bg-[#FCF3E3]/70 border border-[#E8CBA0] rounded-sm px-2.5 py-2">
                 Write guardrail: Executing <code className="font-mono">log_call_note</code> calls
-                Cerebras AI, stages extracted follow-ups in PostgreSQL, and returns{' '}
+                Groq AI, stages extracted follow-ups in PostgreSQL, and returns{' '}
                 <code className="font-mono">persisted: false</code> until confirmed.
               </p>
             </div>
@@ -451,7 +451,7 @@ export function McpToolTester({ initialTool = 'search_deals' }: McpToolTesterPro
               </p>
               <p className="mt-1 text-[11px] text-muted-foreground max-w-sm">
                 Responses execute directly on the FastAPI MCP server against PostgreSQL, pgvector,
-                and Cerebras AI.
+                and Groq AI.
               </p>
             </div>
           ) : (

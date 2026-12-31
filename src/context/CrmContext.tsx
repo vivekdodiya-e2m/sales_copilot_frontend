@@ -156,13 +156,13 @@ const DEFAULT_SETTINGS: WorkspaceSettings = {
 
 const DEFAULT_AI_USAGE: AiUsageSummary = {
   totalCalls: 0,
-  cerebrasCalls: 0,
+  groqCalls: 0,
   fallbackCalls: 0,
   totalTokens: 0,
   totalEstimatedCostUsd: 0,
   avgLatencyMs: 0,
-  configuredModel: 'qwen-3.8-27b',
-  cerebrasConfigured: false,
+  configuredModel: 'openai/gpt-oss-20b',
+  groqConfigured: false,
 }
 
 const CrmContext = createContext<CrmContextValue | null>(null)
