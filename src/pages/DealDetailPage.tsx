@@ -40,7 +40,7 @@ import {
   shiftDateISO,
 } from '@/lib/utils'
 import { PriorityIndicator, StageBadge } from '@/components/crm/StageBadge'
-import { WonLostConfirmDialog } from '@/components/crm/WonLostConfirmDialog'
+import { StageMoveConfirmDialog } from '@/components/crm/StageMoveConfirmDialog'
 import { FollowUpReviewModal } from '@/components/crm/FollowUpReviewModal'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -69,7 +69,8 @@ const STAGE_STEPS: { id: DealStage; label: string; index: number }[] = [
   { id: 'qualified', label: '02 Qualified', index: 1 },
   { id: 'proposal', label: '03 Proposal', index: 2 },
   { id: 'negotiation', label: '04 Negotiation', index: 3 },
-  { id: 'won', label: '05 Closed', index: 4 },
+  { id: 'won', label: '05 Won', index: 4 },
+  { id: 'lost', label: '06 Lost', index: 5 },
 ]
 
 function getStageProgressIndex(stage: DealStage): number {
@@ -77,7 +78,8 @@ function getStageProgressIndex(stage: DealStage): number {
   if (stage === 'qualified') return 1
   if (stage === 'proposal') return 2
   if (stage === 'negotiation') return 3
-  return 4
+  if (stage === 'won') return 4
+  return 5
 }
 
 export function DealDetailPage() {
@@ -141,7 +143,8 @@ export function DealDetailPage() {
   const [briefLoading, setBriefLoading] = useState(false)
   const [briefResult, setBriefResult] = useState<PreCallBriefResult | null>(null)
 
-  const [pendingClosedStage, setPendingClosedStage] = useState<'won' | 'lost' | null>(null)
+  const [pendingTargetStage, setPendingTargetStage] = useState<DealStage | null>(null)
+  const [movingStage, setMovingStage] = useState(false)
 
   const [editOpen, setEditOpen] = useState(false)
   const [editForm, setEditForm] = useState({
@@ -223,25 +226,9 @@ export function DealDetailPage() {
     }
   }
 
-  const handleStageSelect = async (newStage: DealStage) => {
+  const handleStageSelect = (newStage: DealStage) => {
     if (newStage === deal.stage) return
-    if (newStage === 'won' || newStage === 'lost') {
-      setPendingClosedStage(newStage)
-      return
-    }
-    try {
-      await moveDealStage(deal.id, newStage)
-      toast({
-        title: 'Stage updated',
-        description: `${deal.agencyName} moved to ${STAGE_LABELS[newStage]}.`,
-      })
-    } catch (err) {
-      toast({
-        title: 'Stage update failed',
-        description: err instanceof Error ? err.message : 'Unable to update stage.',
-        variant: 'destructive',
-      })
-    }
+    setPendingTargetStage(newStage)
   }
 
   const handleExtractFollowUps = async () => {
@@ -433,12 +420,15 @@ export function DealDetailPage() {
             </div>
           </div>
 
-          {/* Interactive 5-Stage Progression Rail */}
-          <div className="grid grid-cols-5 gap-1.5 pt-1" aria-label="Pipeline stage progression">
+          {/* Interactive 6-Stage Progression Rail */}
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1" aria-label="Pipeline stage progression">
             {STAGE_STEPS.map((step) => {
-              const reached = step.index <= stageIdx
-              const isCurrent = step.index === stageIdx
-              const isLostTerminal = step.index === 4 && deal.stage === 'lost'
+              const isCurrent = step.id === deal.stage
+              const isLostStep = step.id === 'lost'
+              const reached =
+                deal.stage === 'lost'
+                  ? step.id === 'lost'
+                  : !isLostStep && step.index <= stageIdx
               return (
                 <button
                   key={step.id}
@@ -449,7 +439,7 @@ export function DealDetailPage() {
                   <div
                     className={cn(
                       'h-1.5 w-full rounded-[1px] transition-colors',
-                      isLostTerminal
+                      isLostStep && isCurrent
                         ? 'bg-signal'
                         : reached
                           ? 'bg-[#7ED1AE]'
@@ -460,15 +450,13 @@ export function DealDetailPage() {
                     className={cn(
                       'mt-1.5 truncate font-mono text-[10px] uppercase tracking-wider',
                       isCurrent
-                        ? isLostTerminal
+                        ? isLostStep
                           ? 'text-[#F5A898] font-semibold'
                           : 'text-[#AEE3CA] font-semibold'
                         : 'text-rail-muted group-hover:text-rail-foreground'
                     )}
                   >
-                    {step.index === 4 && isClosedStage(deal.stage)
-                      ? `05 ${STAGE_LABELS[deal.stage]}`
-                      : step.label}
+                    {step.label}
                   </p>
                 </button>
               )
@@ -989,27 +977,31 @@ export function DealDetailPage() {
         onCancel={handleCancelExtraction}
       />
 
-      {/* Won / Lost Stage Confirmation Modal */}
-      <WonLostConfirmDialog
-        open={Boolean(pendingClosedStage)}
+      {/* Universal Stage Move Confirmation Modal */}
+      <StageMoveConfirmDialog
+        open={Boolean(pendingTargetStage)}
         deal={deal}
-        proposedStage={pendingClosedStage ?? 'won'}
-        onCancel={() => setPendingClosedStage(null)}
+        targetStage={pendingTargetStage ?? 'qualified'}
+        saving={movingStage}
+        onCancel={() => setPendingTargetStage(null)}
         onConfirm={async (finalStage, reason) => {
+          setMovingStage(true)
           try {
             await moveDealStage(deal.id, finalStage, reason)
             toast({
-              title: `${deal.agencyName} marked as ${STAGE_LABELS[finalStage]}`,
+              title: `${deal.agencyName} moved to ${STAGE_LABELS[finalStage]}`,
               description: 'Deal stage updated after explicit confirmation.',
               variant: finalStage === 'won' ? 'success' : 'default',
             })
-            setPendingClosedStage(null)
+            setPendingTargetStage(null)
           } catch (err) {
             toast({
               title: 'Stage update failed',
               description: err instanceof Error ? err.message : 'Unable to move stage.',
               variant: 'destructive',
             })
+          } finally {
+            setMovingStage(false)
           }
         }}
       />

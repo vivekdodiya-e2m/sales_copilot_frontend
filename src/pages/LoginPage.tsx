@@ -85,21 +85,23 @@ export function LoginPage() {
           <div className="rounded-sm border border-rail-border bg-white/[0.03] p-4 space-y-3">
             <div className="flex items-center justify-between font-mono text-[10.5px] text-rail-muted">
               <span>STAGE DISTRIBUTION SPECIMEN</span>
-              <span className="text-[#7ED1AE]">5 STAGES · PGVECTOR INDEXED</span>
+              <span className="text-[#7ED1AE]">6 STAGES · PGVECTOR INDEXED</span>
             </div>
             <div className="flex h-2.5 w-full overflow-hidden rounded-[2px] gap-[2px]">
-              <div className="bg-[#9E9484]" style={{ width: '19%' }} />
-              <div className="bg-[#4B8F8C]" style={{ width: '21%' }} />
-              <div className="bg-[#2D7A5C]" style={{ width: '26%' }} />
-              <div className="bg-[#CE8D34]" style={{ width: '20%' }} />
+              <div className="bg-[#9E9484]" style={{ width: '16%' }} />
+              <div className="bg-[#4B8F8C]" style={{ width: '19%' }} />
+              <div className="bg-[#2D7A5C]" style={{ width: '24%' }} />
+              <div className="bg-[#CE8D34]" style={{ width: '21%' }} />
               <div className="bg-[#6FCF97]" style={{ width: '14%' }} />
+              <div className="bg-[#D96B52]" style={{ width: '6%' }} />
             </div>
-            <div className="grid grid-cols-5 gap-2 font-mono text-[10px] text-rail-muted pt-0.5">
+            <div className="grid grid-cols-6 gap-1.5 font-mono text-[9.5px] text-rail-muted pt-0.5">
               <span>LEAD</span>
-              <span>QUALIFIED</span>
-              <span>PROPOSAL</span>
+              <span>QUALIF.</span>
+              <span>PROPOS.</span>
               <span>NEGOT.</span>
               <span className="text-[#7ED1AE]">WON</span>
+              <span className="text-[#F5A898]">LOST</span>
             </div>
           </div>
         </div>

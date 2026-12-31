@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Calendar,
   Clock,
+  GripVertical,
   Kanban,
   Loader2,
   MoreHorizontal,
@@ -29,7 +30,7 @@ import {
 } from '@/types/crm'
 import { cn, formatCurrency, formatShortDate, getDaysDiffFromToday } from '@/lib/utils'
 import { PriorityIndicator, StageBadge } from '@/components/crm/StageBadge'
-import { WonLostConfirmDialog } from '@/components/crm/WonLostConfirmDialog'
+import { StageMoveConfirmDialog } from '@/components/crm/StageMoveConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -58,14 +59,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-interface PendingClosedMove {
+interface PendingStageMove {
   deal: Deal
-  proposedStage: 'won' | 'lost'
-  allowOutcomeToggle: boolean
+  targetStage: DealStage
 }
 
 type SortKey = 'value' | 'agency' | 'stage' | 'followup'
 type ViewMode = 'table' | 'board'
+
+const ALL_STAGES: DealStage[] = ['lead', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 
 const STAGE_ORDER: Record<DealStage, number> = {
   lead: 1,
@@ -90,7 +92,8 @@ const COLUMN_BAR_COLORS: Record<PipelineColumnId, string> = {
   qualified: 'bg-[#2E6F6D]',
   proposal: 'bg-[#164A36]',
   negotiation: 'bg-[#B8741C]',
-  won_lost: 'bg-[#1E7A48]',
+  won: 'bg-[#1E7A48]',
+  lost: 'bg-[#A22B1E]',
 }
 
 const COLUMN_TOP_RULES: Record<PipelineColumnId, string> = {
@@ -98,7 +101,8 @@ const COLUMN_TOP_RULES: Record<PipelineColumnId, string> = {
   qualified: 'border-t-[#2E6F6D]',
   proposal: 'border-t-[#164A36]',
   negotiation: 'border-t-[#B8741C]',
-  won_lost: 'border-t-[#1E7A48]',
+  won: 'border-t-[#1E7A48]',
+  lost: 'border-t-[#A22B1E]',
 }
 
 const PRIORITY_LEFT_EDGE: Record<DealPriority, string> = {
@@ -123,7 +127,8 @@ export function PipelinePage() {
 
   const [draggedDealId, setDraggedDealId] = useState<string | null>(null)
   const [dragOverColumn, setDragOverColumn] = useState<PipelineColumnId | null>(null)
-  const [pendingClosedMove, setPendingClosedMove] = useState<PendingClosedMove | null>(null)
+  const [pendingStageMove, setPendingStageMove] = useState<PendingStageMove | null>(null)
+  const [movingStage, setMovingStage] = useState(false)
 
   const [newDealOpen, setNewDealOpen] = useState(false)
   const [creatingDeal, setCreatingDeal] = useState(false)
@@ -189,12 +194,8 @@ export function PipelinePage() {
       search.trim() && semanticDeals !== null
         ? semanticDeals
         : deals.filter((deal) => {
-            if (stageFilter !== 'all') {
-              if (stageFilter === 'won_lost') {
-                if (deal.stage !== 'won' && deal.stage !== 'lost') return false
-              } else if (deal.stage !== stageFilter) {
-                return false
-              }
+            if (stageFilter !== 'all' && deal.stage !== (stageFilter as DealStage)) {
+              return false
             }
             if (priorityFilter !== 'all' && deal.priority !== (priorityFilter as DealPriority)) {
               return false
@@ -289,32 +290,30 @@ export function PipelinePage() {
     }
   }
 
-  const requestStageChange = async (
-    deal: Deal,
-    targetStage: DealStage,
-    allowOutcomeToggle = false
-  ) => {
-    if (deal.stage === targetStage && !allowOutcomeToggle) return
-    if (targetStage === 'won' || targetStage === 'lost') {
-      setPendingClosedMove({
-        deal,
-        proposedStage: targetStage,
-        allowOutcomeToggle,
-      })
-      return
-    }
+  const requestStageChange = (deal: Deal, targetStage: DealStage) => {
+    if (deal.stage === targetStage) return
+    setPendingStageMove({ deal, targetStage })
+  }
+
+  const handleConfirmStageMove = async (targetStage: DealStage, reason: string) => {
+    if (!pendingStageMove) return
+    setMovingStage(true)
     try {
-      await moveDealStage(deal.id, targetStage)
+      await moveDealStage(pendingStageMove.deal.id, targetStage, reason)
       toast({
-        title: `Moved ${deal.agencyName}`,
-        description: `Stage updated to ${STAGE_LABELS[targetStage]}.`,
+        title: `Moved ${pendingStageMove.deal.agencyName} to ${STAGE_LABELS[targetStage]}`,
+        description: 'Stage transition confirmed and recorded in PostgreSQL.',
+        variant: targetStage === 'won' ? 'success' : 'default',
       })
+      setPendingStageMove(null)
     } catch (err) {
       toast({
         title: 'Stage update failed',
-        description: err instanceof Error ? err.message : 'Unable to move deal.',
+        description: err instanceof Error ? err.message : 'Unable to move deal stage.',
         variant: 'destructive',
       })
+    } finally {
+      setMovingStage(false)
     }
   }
 
@@ -376,16 +375,12 @@ export function PipelinePage() {
     setDraggedDealId(null)
     if (!deal) return
 
-    if (columnId === 'won_lost') {
-      const defaultOutcome = deal.stage === 'lost' ? 'lost' : 'won'
-      requestStageChange(deal, defaultOutcome, true)
-      return
-    }
-
     const targetStage = columnId as DealStage
     if (deal.stage === targetStage) return
-    requestStageChange(deal, targetStage, false)
+    requestStageChange(deal, targetStage)
   }
+
+  const draggedDeal = draggedDealId ? deals.find((d) => d.id === draggedDealId) ?? null : null
 
   const hasActiveFilters = search.trim() !== '' || stageFilter !== 'all' || priorityFilter !== 'all'
 
@@ -461,20 +456,36 @@ export function PipelinePage() {
               })}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 border border-border bg-background/70 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-border bg-background/70 divide-y lg:divide-y-0 sm:divide-x divide-border">
               {pipelineMetrics.stageStats.map((st) => {
                 const isSelected = stageFilter === st.id
+                const isDropTarget = dragOverColumn === st.id && draggedDeal?.stage !== st.id
                 const relWidth = Math.round((st.value / pipelineMetrics.maxStageVal) * 100)
                 return (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => setStageFilter(isSelected ? 'all' : st.id)}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      if (dragOverColumn !== st.id) setDragOverColumn(st.id)
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setDragOverColumn(null)
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      handleDropOnColumn(st.id)
+                    }}
                     className={cn(
-                      'group px-3 py-2.5 text-left transition-colors border-t-2',
-                      isSelected
-                        ? cn('bg-card', COLUMN_TOP_RULES[st.id])
-                        : 'border-t-transparent hover:bg-card/80'
+                      'group px-3 py-2.5 text-left transition-all border-t-2',
+                      isDropTarget
+                        ? 'bg-accent ring-2 ring-inset ring-primary border-t-primary'
+                        : isSelected
+                          ? cn('bg-card', COLUMN_TOP_RULES[st.id])
+                          : 'border-t-transparent hover:bg-card/80'
                     )}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -483,7 +494,7 @@ export function PipelinePage() {
                         {st.label}
                       </span>
                       <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
-                        {st.count}
+                        {isDropTarget ? 'Drop here' : st.count}
                       </span>
                     </div>
                     <div className="mt-1 flex items-baseline justify-between gap-2">
@@ -505,6 +516,19 @@ export function PipelinePage() {
                 )
               })}
             </div>
+
+            {draggedDeal && viewMode === 'table' && (
+              <div className="flex items-center justify-between rounded-sm border border-primary/35 bg-accent/65 px-3 py-1.5 text-xs text-foreground">
+                <span>
+                  Moving <strong>{draggedDeal.agencyName}</strong> ({draggedDeal.id}) from{' '}
+                  <strong>{STAGE_LABELS[draggedDeal.stage]}</strong> — drop onto any stage tile
+                  above to confirm.
+                </span>
+                <span className="font-mono text-[10.5px] text-primary uppercase">
+                  Confirmation required
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -534,6 +558,20 @@ export function PipelinePage() {
                 </span>
               )}
             </div>
+
+            <Select value={stageFilter} onValueChange={setStageFilter}>
+              <SelectTrigger className="h-8 w-[142px] text-xs bg-card">
+                <SelectValue placeholder="All stages" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All stages (6)</SelectItem>
+                {ALL_STAGES.map((st) => (
+                  <SelectItem key={st} value={st}>
+                    {STAGE_LABELS[st]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger className="h-8 w-[134px] text-xs bg-card">
@@ -690,14 +728,31 @@ export function PipelinePage() {
                       return (
                         <tr
                           key={deal.id}
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedDealId(deal.id)
+                            e.dataTransfer.effectAllowed = 'move'
+                            e.dataTransfer.setData('text/plain', deal.id)
+                          }}
+                          onDragEnd={() => {
+                            setDraggedDealId(null)
+                            setDragOverColumn(null)
+                          }}
                           onClick={() => navigate(`/deals/${deal.id}`)}
                           className={cn(
                             'group cursor-pointer transition-colors hover:bg-surface-hover/85 border-l-[3px]',
-                            PRIORITY_LEFT_EDGE[deal.priority]
+                            PRIORITY_LEFT_EDGE[deal.priority],
+                            draggedDealId === deal.id && 'opacity-45 bg-accent/40'
                           )}
                         >
-                          <td className="py-2.5 pl-3 pr-2 align-middle whitespace-nowrap font-mono text-[11px] font-medium text-primary">
-                            {deal.id}
+                          <td className="py-2.5 pl-2.5 pr-2 align-middle whitespace-nowrap font-mono text-[11px] font-medium text-primary">
+                            <span className="inline-flex items-center gap-1.5">
+                              <GripVertical
+                                className="h-3.5 w-3.5 cursor-grab text-muted-foreground/45 group-hover:text-muted-foreground active:cursor-grabbing"
+                                aria-hidden="true"
+                              />
+                              {deal.id}
+                            </span>
                           </td>
 
                           <td className="px-2.5 py-2.5 align-middle max-w-[380px]">
@@ -809,7 +864,7 @@ export function PipelinePage() {
                                   <DropdownMenuItem
                                     key={st}
                                     disabled={deal.stage === st}
-                                    onClick={() => requestStageChange(deal, st, false)}
+                                    onClick={() => requestStageChange(deal, st)}
                                   >
                                     {STAGE_LABELS[st]}
                                   </DropdownMenuItem>
@@ -817,14 +872,14 @@ export function PipelinePage() {
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   disabled={deal.stage === 'won'}
-                                  onClick={() => requestStageChange(deal, 'won', false)}
+                                  onClick={() => requestStageChange(deal, 'won')}
                                   className="text-[#166534] focus:text-[#166534]"
                                 >
                                   Mark as Won…
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   disabled={deal.stage === 'lost'}
-                                  onClick={() => requestStageChange(deal, 'lost', false)}
+                                  onClick={() => requestStageChange(deal, 'lost')}
                                   className="text-destructive focus:text-destructive"
                                 >
                                   Mark as Lost…
@@ -846,20 +901,16 @@ export function PipelinePage() {
         <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 py-4 lg:px-6">
           <div
             className={cn(
-              'grid h-full gap-4 mx-auto max-w-[1440px]',
+              'grid h-full gap-3.5 mx-auto max-w-[1600px]',
               visibleColumns.length === 1
                 ? 'grid-cols-1 max-w-xl'
-                : 'grid-flow-col auto-cols-[286px] xl:auto-cols-[minmax(254px,1fr)]'
+                : 'grid-flow-col auto-cols-[264px] 2xl:auto-cols-[minmax(236px,1fr)]'
             )}
           >
             {visibleColumns.map((col) => {
               const colDeals = filteredDeals.filter((d) => col.stages.includes(d.stage))
               const colTotalValue = colDeals.reduce((sum, d) => sum + d.value, 0)
-              const wonCount =
-                col.id === 'won_lost' ? colDeals.filter((d) => d.stage === 'won').length : 0
-              const lostCount =
-                col.id === 'won_lost' ? colDeals.filter((d) => d.stage === 'lost').length : 0
-              const isDropTarget = dragOverColumn === col.id
+              const isDropTarget = dragOverColumn === col.id && draggedDeal?.stage !== col.id
 
               return (
                 <section
@@ -881,13 +932,14 @@ export function PipelinePage() {
                     'flex h-full min-h-[420px] flex-col border border-border border-t-2 transition-colors',
                     COLUMN_TOP_RULES[col.id],
                     isDropTarget
-                      ? 'bg-accent/60 outline outline-1 outline-primary/40'
+                      ? 'bg-accent/65 outline outline-2 outline-primary/50'
                       : 'bg-surface-recessed/55'
                   )}
                 >
                   <div className="border-b border-border px-3 py-2.5 bg-card/60">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
+                        <span className={cn('h-2 w-2 rounded-[1px] shrink-0', COLUMN_BAR_COLORS[col.id])} />
                         <h2 className="truncate text-[11px] font-bold uppercase tracking-[0.07em] text-foreground">
                           {col.label}
                         </h2>
@@ -899,13 +951,10 @@ export function PipelinePage() {
                         {formatCurrency(colTotalValue)}
                       </span>
                     </div>
-                    {col.id === 'won_lost' && (
-                      <div className="mt-1 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-                        <span className="text-[#166534]">{wonCount} won</span>
-                        <span>·</span>
-                        <span className="text-destructive">{lostCount} lost</span>
-                        <span className="ml-auto uppercase">Confirm gate</span>
-                      </div>
+                    {isDropTarget && (
+                      <p className="mt-1 font-mono text-[10px] font-medium uppercase text-primary">
+                        Drop to move → confirm
+                      </p>
                     )}
                   </div>
 
@@ -979,7 +1028,7 @@ export function PipelinePage() {
                                       <DropdownMenuItem
                                         key={st}
                                         disabled={deal.stage === st}
-                                        onClick={() => requestStageChange(deal, st, false)}
+                                        onClick={() => requestStageChange(deal, st)}
                                       >
                                         {STAGE_LABELS[st]}
                                       </DropdownMenuItem>
@@ -987,14 +1036,14 @@ export function PipelinePage() {
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                       disabled={deal.stage === 'won'}
-                                      onClick={() => requestStageChange(deal, 'won', false)}
+                                      onClick={() => requestStageChange(deal, 'won')}
                                       className="text-[#166534]"
                                     >
                                       Mark as Won…
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       disabled={deal.stage === 'lost'}
-                                      onClick={() => requestStageChange(deal, 'lost', false)}
+                                      onClick={() => requestStageChange(deal, 'lost')}
                                       className="text-destructive"
                                     >
                                       Mark as Lost…
@@ -1066,31 +1115,14 @@ export function PipelinePage() {
         </div>
       )}
 
-      {/* Mandatory Won / Lost Confirmation Modal */}
-      <WonLostConfirmDialog
-        open={Boolean(pendingClosedMove)}
-        deal={pendingClosedMove?.deal ?? null}
-        proposedStage={pendingClosedMove?.proposedStage ?? 'won'}
-        allowOutcomeToggle={pendingClosedMove?.allowOutcomeToggle}
-        onCancel={() => setPendingClosedMove(null)}
-        onConfirm={async (finalStage, reason) => {
-          if (!pendingClosedMove) return
-          try {
-            await moveDealStage(pendingClosedMove.deal.id, finalStage, reason)
-            toast({
-              title: `${pendingClosedMove.deal.agencyName} marked as ${STAGE_LABELS[finalStage]}`,
-              description: 'Stage transition confirmed and recorded in PostgreSQL.',
-              variant: finalStage === 'won' ? 'success' : 'default',
-            })
-            setPendingClosedMove(null)
-          } catch (err) {
-            toast({
-              title: 'Stage update failed',
-              description: err instanceof Error ? err.message : 'Unable to update deal stage.',
-              variant: 'destructive',
-            })
-          }
-        }}
+      {/* Universal Stage Move Confirmation Modal (all 6 stages) */}
+      <StageMoveConfirmDialog
+        open={Boolean(pendingStageMove)}
+        deal={pendingStageMove?.deal ?? null}
+        targetStage={pendingStageMove?.targetStage ?? 'qualified'}
+        saving={movingStage}
+        onCancel={() => setPendingStageMove(null)}
+        onConfirm={handleConfirmStageMove}
       />
 
       {/* New Deal Modal */}
@@ -1164,10 +1196,11 @@ export function PipelinePage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="lead">Lead</SelectItem>
-                    <SelectItem value="qualified">Qualified</SelectItem>
-                    <SelectItem value="proposal">Proposal</SelectItem>
-                    <SelectItem value="negotiation">Negotiation</SelectItem>
+                    {ALL_STAGES.map((st) => (
+                      <SelectItem key={st} value={st}>
+                        {STAGE_LABELS[st]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

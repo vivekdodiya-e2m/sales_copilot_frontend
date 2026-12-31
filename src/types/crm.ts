@@ -6,12 +6,7 @@ export type DealStage =
   | 'won'
   | 'lost'
 
-export type PipelineColumnId =
-  | 'lead'
-  | 'qualified'
-  | 'proposal'
-  | 'negotiation'
-  | 'won_lost'
+export type PipelineColumnId = DealStage
 
 export type DealPriority = 'high' | 'medium' | 'low'
 
@@ -43,10 +38,16 @@ export const PIPELINE_COLUMNS: PipelineColumnMeta[] = [
     dotColor: 'bg-[hsl(var(--status-negotiation-dot))]',
   },
   {
-    id: 'won_lost',
-    label: 'Won / Lost',
-    stages: ['won', 'lost'],
+    id: 'won',
+    label: 'Won',
+    stages: ['won'],
     dotColor: 'bg-[hsl(var(--status-won-dot))]',
+  },
+  {
+    id: 'lost',
+    label: 'Lost',
+    stages: ['lost'],
+    dotColor: 'bg-[hsl(var(--status-lost-dot))]',
   },
 ]
 
