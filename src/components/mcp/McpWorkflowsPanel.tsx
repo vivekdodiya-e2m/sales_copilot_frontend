@@ -48,6 +48,7 @@ export function McpWorkflowsPanel() {
     confirmAndSaveNote,
     cancelPendingConfirmation,
     moveDealStage,
+    refreshMcpLive,
   } = useCrm()
   const { toast } = useToast()
 
@@ -210,9 +211,21 @@ export function McpWorkflowsPanel() {
                 <code className="font-mono text-[11px]">persisted: false</code> until reviewed.
               </CardDescription>
             </div>
-            <Badge variant="outline" className="text-[11px]">
-              Server-enforced guardrail
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => refreshMcpLive()}
+              >
+                <RotateCcw className="h-3 w-3" />
+                Refresh queue
+              </Button>
+              <Badge variant="outline" className="text-[11px]">
+                Server-enforced guardrail
+              </Badge>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-4">
@@ -232,6 +245,9 @@ export function McpWorkflowsPanel() {
                       <span className="font-semibold text-foreground">
                         {item.agencyName || item.dealId}
                       </span>
+                      <code className="rounded-sm border border-[#E8CBA0] bg-card px-1.5 py-0 font-mono text-[10.5px] font-semibold text-[#6E3E0B]">
+                        {item.id}
+                      </code>
                       <span className="font-mono text-[11px] text-muted-foreground">{item.dealId}</span>
                       <Badge variant="warning" className="text-[10px]">
                         {item.extractionMode === 'groq' ? 'Groq AI' : 'Fallback'}

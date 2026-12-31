@@ -1,10 +1,22 @@
-import { useState } from 'react'
-import { Globe, KeyRound, Layers, Play, Radio, ShieldCheck, Wrench } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  ArrowRight,
+  Globe,
+  Inbox,
+  KeyRound,
+  Layers,
+  Play,
+  Radio,
+  RefreshCw,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react'
 import { useCrm } from '@/context/CrmContext'
 import { useToast } from '@/components/ui/toast'
 import type { McpToolName } from '@/types/mcp'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { McpConnectionConfig } from '@/components/mcp/McpConnectionConfig'
@@ -13,14 +25,47 @@ import { McpToolTester } from '@/components/mcp/McpToolTester'
 import { McpWorkflowsPanel } from '@/components/mcp/McpWorkflowsPanel'
 
 export function McpAdminPage() {
-  const { mcpConfig, mcpTools, toggleMcpServerStatus } = useCrm()
+  const { mcpConfig, mcpTools, pendingConfirmations, toggleMcpServerStatus, refreshMcpLive } =
+    useCrm()
   const { toast } = useToast()
 
   const [activeTab, setActiveTab] = useState<string>('config')
   const [testerTool, setTesterTool] = useState<McpToolName>('search_deals')
+  const [syncing, setSyncing] = useState(false)
+
+  // Live-sync staged MCP confirmations from Claude Desktop on mount, window focus, and every 5s
+  useEffect(() => {
+    refreshMcpLive()
+    const onFocus = () => {
+      refreshMcpLive()
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshMcpLive()
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshMcpLive()
+    }, 5000)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.clearInterval(timer)
+    }
+  }, [refreshMcpLive])
+
+  const handleManualSync = async () => {
+    setSyncing(true)
+    try {
+      await refreshMcpLive()
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   const isConnected = mcpConfig.status === 'connected'
   const enabledToolCount = mcpTools.filter((t) => t.enabled).length
+  const livePendingCount = Math.max(pendingConfirmations.length, mcpConfig.pendingConfirmationsCount)
 
   const handleJumpToTester = (toolName: McpToolName) => {
     setTesterTool(toolName)
@@ -81,15 +126,31 @@ export function McpAdminPage() {
                   </p>
                 </div>
                 <div className="h-6 w-px bg-rail-border" />
-                <div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('workflows')}
+                  className="text-left hover:opacity-85 transition-opacity focus:outline-none"
+                  title="Jump to AI Confirmations queue"
+                >
                   <p className="font-mono text-[10px] uppercase tracking-wider text-rail-muted">
                     Pending
                   </p>
                   <p className="font-mono text-sm font-medium text-[#F4B860] tabular-nums">
-                    {mcpConfig.pendingConfirmationsCount}
+                    {livePendingCount}
                   </p>
-                </div>
+                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={handleManualSync}
+                disabled={syncing}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-rail-border bg-white/[0.05] px-2.5 py-1.5 text-xs font-medium text-rail-foreground hover:bg-white/[0.1] disabled:opacity-50"
+                title="Refresh live MCP status & Claude Desktop confirmation queue"
+              >
+                <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} />
+                Sync
+              </button>
 
               <div className="inline-flex items-center gap-2.5 rounded-sm border border-rail-border bg-white/[0.05] px-3 py-1.5">
                 <span className="text-xs font-medium text-rail-foreground">
@@ -157,7 +218,31 @@ export function McpAdminPage() {
       </section>
 
       {/* Main Console Workspace */}
-      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 space-y-5">
+        {pendingConfirmations.length > 0 && activeTab !== 'workflows' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#E8CBA0] border-l-4 border-l-[#B46914] bg-[#FCF3E3] px-4 py-3 text-xs">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-[#8A4F0F]" />
+              <div className="min-w-0">
+                <p className="font-semibold text-[#5C3408]">
+                  {pendingConfirmations.length} staged MCP write
+                  {pendingConfirmations.length === 1 ? '' : 's'} waiting for human approval
+                </p>
+                <p className="mt-0.5 text-[#7A470E] truncate">
+                  Latest:{' '}
+                  <code className="font-mono font-semibold">{pendingConfirmations[0].id}</code> —{' '}
+                  {pendingConfirmations[0].agencyName || pendingConfirmations[0].dealId} (
+                  {pendingConfirmations[0].dealId})
+                </p>
+              </div>
+            </div>
+            <Button size="sm" onClick={() => setActiveTab('workflows')}>
+              Review &amp; Confirm
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        )}
+
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
           <TabsList className="w-full overflow-x-auto">
             <TabsTrigger value="config">
@@ -175,9 +260,9 @@ export function McpAdminPage() {
             <TabsTrigger value="workflows">
               <ShieldCheck className="h-3.5 w-3.5" />
               AI Confirmations
-              {mcpConfig.pendingConfirmationsCount > 0 && (
+              {livePendingCount > 0 && (
                 <Badge variant="warning" className="ml-1 px-1.5 py-0 text-[10px]">
-                  {mcpConfig.pendingConfirmationsCount}
+                  {livePendingCount}
                 </Badge>
               )}
             </TabsTrigger>

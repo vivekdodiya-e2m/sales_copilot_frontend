@@ -35,6 +35,7 @@ interface CrmContextValue {
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
+  refreshMcpLive: () => Promise<void>
 
   // CRM State
   deals: Deal[]
@@ -215,6 +216,19 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       setError(err instanceof Error ? err.message : 'Failed to load workspace data.')
     } finally {
       setLoading(false)
+    }
+  }, [])
+
+  const refreshMcpLive = useCallback(async () => {
+    try {
+      const [mcpCfg, pending] = await Promise.all([
+        api.getMcpConfig(),
+        api.listPendingConfirmations(),
+      ])
+      setMcpConfig(mcpCfg)
+      setPendingConfirmations(pending)
+    } catch {
+      // Silent background sync — keep existing state if transiently offline
     }
   }, [])
 
@@ -457,6 +471,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       refreshData,
+      refreshMcpLive,
       deals,
       contacts,
       notes,
@@ -495,6 +510,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       refreshData,
+      refreshMcpLive,
       deals,
       contacts,
       notes,
