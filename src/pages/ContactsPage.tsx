@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
-  AlertCircle,
   ArrowUpRight,
   Building2,
   Calendar,
@@ -30,6 +29,7 @@ export function ContactsPage() {
   const { contacts, getDealById, followUps } = useCrm()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('q') ?? '')
+  const [sharedNamesOnly, setSharedNamesOnly] = useState(false)
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
 
   useEffect(() => {
@@ -50,6 +50,9 @@ export function ContactsPage() {
     const q = search.trim().toLowerCase()
     return contacts
       .filter((c) => {
+        if (sharedNamesOnly && (nameFrequency.get(c.name.trim().toLowerCase()) ?? 0) <= 1) {
+          return false
+        }
         if (!q) return true
         return (
           c.name.toLowerCase().includes(q) ||
@@ -60,14 +63,11 @@ export function ContactsPage() {
         )
       })
       .sort((a, b) => a.name.localeCompare(b.name) || a.agencyName.localeCompare(b.agencyName))
-  }, [contacts, search])
+  }, [contacts, search, sharedNamesOnly, nameFrequency])
 
-  const duplicateNamesList = useMemo(
-    () =>
-      Array.from(nameFrequency.entries())
-        .filter(([, count]) => count > 1)
-        .map(([name]) => name),
-    [nameFrequency]
+  const sharedContactsCount = useMemo(
+    () => contacts.filter((c) => (nameFrequency.get(c.name.trim().toLowerCase()) ?? 0) > 1).length,
+    [contacts, nameFrequency]
   )
 
   const selectedDeal = selectedContact ? getDealById(selectedContact.dealId) : undefined
@@ -115,34 +115,19 @@ export function ContactsPage() {
               </button>
             )}
           </div>
-          <Button
-            type="button"
-            variant={search === 'Rahul Mehta' ? 'default' : 'outline'}
-            size="sm"
-            className="h-8 text-xs shrink-0"
-            onClick={() => setSearch(search === 'Rahul Mehta' ? '' : 'Rahul Mehta')}
-          >
-            {search === 'Rahul Mehta' ? 'Show all contacts' : 'Disambiguate: Rahul Mehta (2)'}
-          </Button>
+          {sharedContactsCount > 0 && (
+            <Button
+              type="button"
+              variant={sharedNamesOnly ? 'default' : 'outline'}
+              size="sm"
+              className="h-8 text-xs shrink-0"
+              onClick={() => setSharedNamesOnly((v) => !v)}
+            >
+              {sharedNamesOnly ? 'Show all contacts' : `Shared names (${sharedContactsCount})`}
+            </Button>
+          )}
         </div>
       </div>
-
-      {/* Disambiguation guardrail notice */}
-      {duplicateNamesList.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-signal bg-[#FCF3E3]/55 px-4 py-3 text-xs text-foreground/90">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-signal" />
-          <p className="leading-relaxed">
-            <strong className="font-semibold text-foreground">
-              Duplicate contact names are kept strictly separate:
-            </strong>{' '}
-            <em>Rahul Mehta</em> appears at both <strong>BrightWave Agency</strong> (
-            <span className="font-mono text-[11px] text-primary">DL-1012</span>) and{' '}
-            <strong>PixelCraft Studio</strong> (
-            <span className="font-mono text-[11px] text-primary">DL-1007</span>). Always verify
-            agency and associated deal ID before logging notes or changing stages.
-          </p>
-        </div>
-      )}
 
       {/* Architectural Hairline Table */}
       <div className="overflow-hidden border-y border-border bg-card">

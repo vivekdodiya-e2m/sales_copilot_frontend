@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Loader2, RotateCcw, Save } from 'lucide-react'
+import { Loader2, Save } from 'lucide-react'
 import { useCrm } from '@/context/CrmContext'
 import { useToast } from '@/components/ui/toast'
 import { Input } from '@/components/ui/input'
@@ -8,13 +8,12 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
 export function SettingsPage() {
-  const { settings, aiUsage, user, updateSettings, resetDemoData } = useCrm()
+  const { settings, aiUsage, user, updateSettings } = useCrm()
   const { toast } = useToast()
 
   const [workspaceName, setWorkspaceName] = useState(settings.workspaceName)
   const [defaultOwner, setDefaultOwner] = useState(settings.defaultOwner)
   const [saving, setSaving] = useState(false)
-  const [resetting, setResetting] = useState(false)
 
   useEffect(() => {
     setWorkspaceName(settings.workspaceName)
@@ -30,7 +29,7 @@ export function SettingsPage() {
       })
       toast({
         title: 'Workspace settings saved',
-        description: 'Persisted workspace preferences to PostgreSQL.',
+        description: 'Your workspace preferences have been updated.',
         variant: 'success',
       })
     } catch (err) {
@@ -44,43 +43,22 @@ export function SettingsPage() {
     }
   }
 
-  const handleReset = async () => {
-    setResetting(true)
-    try {
-      await resetDemoData()
-      toast({
-        title: 'Demo dataset restored',
-        description:
-          'All 25 seed deals, contacts, notes, and follow-ups were restored in PostgreSQL.',
-        variant: 'success',
-      })
-    } catch (err) {
-      toast({
-        title: 'Reset failed',
-        description: err instanceof Error ? err.message : 'Admin permission required.',
-        variant: 'destructive',
-      })
-    } finally {
-      setResetting(false)
-    }
-  }
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 space-y-8">
       <div className="border-b border-border pb-5">
         <p className="ledger-label">Administration</p>
-        <h1 className="editorial-heading text-2xl sm:text-[28px] mt-0.5">Workspace Specification</h1>
+        <h1 className="editorial-heading text-2xl sm:text-[28px] mt-0.5">Workspace Settings</h1>
         <p className="mt-1 text-xs text-muted-foreground">
-          PostgreSQL-backed workspace defaults, Groq AI cost accounting, and server guardrails.
+          Manage workspace defaults, AI assistant usage, and team approval policies.
         </p>
       </div>
 
-      {/* Section 1: General Settings (Left label / Right controls editorial layout) */}
+      {/* Section 1: General Settings */}
       <section className="grid grid-cols-1 gap-6 border-b border-border pb-8 md:grid-cols-12">
         <div className="md:col-span-4 space-y-1">
           <h2 className="font-display text-lg font-medium text-foreground">General defaults</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Workspace title, default deal ownership, and active FastAPI endpoint boundary.
+            Workspace display name and default owner assigned to new opportunities and notes.
           </p>
         </div>
 
@@ -108,22 +86,6 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="ws-api" className="ledger-label">
-              Active FastAPI backend URL
-            </Label>
-            <Input
-              id="ws-api"
-              readOnly
-              value={settings.fastapiBaseUrl}
-              className="font-mono text-xs bg-surface-recessed/70"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              All business logic, Groq AI calls, pgvector embeddings, and secrets execute on
-              the server.
-            </p>
-          </div>
-
           <div className="flex justify-end pt-1">
             <Button size="sm" disabled={saving || user?.role !== 'admin'} onClick={handleSave}>
               {saving ? (
@@ -137,121 +99,83 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {/* Section 2: AI Inference & Cost Accounting Ledger */}
+      {/* Section 2: AI Assistant Usage */}
       <section className="grid grid-cols-1 gap-6 border-b border-border pb-8 md:grid-cols-12">
         <div className="md:col-span-4 space-y-2">
-          <h2 className="font-display text-lg font-medium text-foreground">
-            AI inference &amp; cost ledger
-          </h2>
+          <h2 className="font-display text-lg font-medium text-foreground">AI assistant usage</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Server-side Groq Python SDK telemetry metered per call in{' '}
-            <code className="font-mono text-[11px]">ai_usage_logs</code>.
+            Summary of pre-call briefs and call-note action extractions run in this workspace.
           </p>
-          <Badge variant={aiUsage.groqConfigured ? 'success' : 'warning'}>
-            {aiUsage.groqConfigured
-              ? `Groq Live (${aiUsage.configuredModel})`
-              : 'Fallback Mode (Key Unset)'}
+          <Badge variant={aiUsage.groqConfigured ? 'success' : 'outline'}>
+            {aiUsage.groqConfigured ? 'AI Assistant Active' : 'Standard Extraction'}
           </Badge>
         </div>
 
         <div className="md:col-span-8">
           <div className="grid grid-cols-2 sm:grid-cols-4 border border-border bg-card divide-y sm:divide-y-0 sm:divide-x divide-border">
             <div className="p-4">
-              <p className="ledger-label">Total calls</p>
+              <p className="ledger-label">Analyses run</p>
               <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.totalCalls}
               </p>
-              <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
-                {aiUsage.groqCalls} AI · {aiUsage.fallbackCalls} fb
-              </p>
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">Briefs &amp; notes</p>
             </div>
             <div className="p-4">
-              <p className="ledger-label">Tokens</p>
+              <p className="ledger-label">Tokens used</p>
               <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.totalTokens.toLocaleString()}
               </p>
-              <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground truncate">
-                {aiUsage.configuredModel}
-              </p>
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">Total processed</p>
             </div>
             <div className="p-4">
-              <p className="ledger-label">Est. spend</p>
+              <p className="ledger-label">Est. usage</p>
               <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
-                ${aiUsage.totalEstimatedCostUsd.toFixed(5)}
+                ${aiUsage.totalEstimatedCostUsd.toFixed(4)}
               </p>
-              <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
-                ~$0.00036 / note
-              </p>
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">Workspace total</p>
             </div>
             <div className="p-4">
-              <p className="ledger-label">Avg latency</p>
+              <p className="ledger-label">Avg response</p>
               <p className="mt-1.5 font-mono text-xl font-semibold text-foreground tabular-nums">
                 {aiUsage.avgLatencyMs}ms
               </p>
-              <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">Timeout: 15s</p>
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">Per request</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 3: Server-Enforced Guardrails */}
-      <section className="grid grid-cols-1 gap-6 border-b border-border pb-8 md:grid-cols-12">
+      {/* Section 3: Team Approval Policies */}
+      <section className="grid grid-cols-1 gap-6 pb-8 md:grid-cols-12">
         <div className="md:col-span-4 space-y-1">
-          <h2 className="font-display text-lg font-medium text-foreground">Safety guardrails</h2>
+          <h2 className="font-display text-lg font-medium text-foreground">Approval policies</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Policies enforced server-side across REST endpoints and MCP tools.
+            Workspace safeguards applied across the web app and connected AI assistants.
           </p>
         </div>
 
         <div className="md:col-span-8 divide-y divide-border border-y border-border bg-card">
           <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-xs">
             <div>
-              <p className="font-medium text-foreground">Require confirmation before Won / Lost</p>
+              <p className="font-medium text-foreground">Confirm stage moves before closing deals</p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                FastAPI rejects unconfirmed Won/Lost updates with HTTP 409 Conflict.
+                Requires explicit confirmation before marking an opportunity as Won or Lost.
               </p>
             </div>
-            <Badge variant="success">Enforced</Badge>
+            <Badge variant="success">Enabled</Badge>
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-xs">
             <div>
               <p className="font-medium text-foreground">
-                Require human review before saving extracted follow-ups
+                Review AI-suggested follow-ups before saving
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Extracted follow-ups are staged in{' '}
-                <code className="font-mono">pending_confirmations</code> until approved.
+                Follow-ups drafted from call notes or connected AI tools require approval before
+                being added to deals.
               </p>
             </div>
-            <Badge variant="success">Enforced</Badge>
+            <Badge variant="success">Enabled</Badge>
           </div>
-        </div>
-      </section>
-
-      {/* Section 4: Seed Dataset Controls */}
-      <section className="grid grid-cols-1 gap-6 pb-8 md:grid-cols-12">
-        <div className="md:col-span-4 space-y-1">
-          <h2 className="font-display text-lg font-medium text-foreground">Seed dataset</h2>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Restore all 25 seed agency deals, duplicate-name contacts (Rahul Mehta), historical
-            notes, pgvector embeddings, and follow-ups in PostgreSQL.
-          </p>
-        </div>
-
-        <div className="md:col-span-8 flex items-center">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={resetting || user?.role !== 'admin'}
-            onClick={handleReset}
-          >
-            {resetting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RotateCcw className="h-3.5 w-3.5" />
-            )}
-            Reset demo dataset
-          </Button>
         </div>
       </section>
     </div>

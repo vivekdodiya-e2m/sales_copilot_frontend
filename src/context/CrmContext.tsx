@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type {
   ActivityEvent,
   AiUsageSummary,
@@ -219,7 +227,11 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const mcpSyncInFlight = useRef(false)
+
   const refreshMcpLive = useCallback(async () => {
+    if (mcpSyncInFlight.current || !getStoredAuthToken()) return
+    mcpSyncInFlight.current = true
     try {
       const [mcpCfg, pending] = await Promise.all([
         api.getMcpConfig(),
@@ -229,8 +241,34 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       setPendingConfirmations(pending)
     } catch {
       // Silent background sync — keep existing state if transiently offline
+    } finally {
+      mcpSyncInFlight.current = false
     }
   }, [])
+
+  // Keep pending AI approvals synced live across all pages without requiring a browser refresh
+  useEffect(() => {
+    if (!user) return
+
+    const syncNow = () => {
+      void refreshMcpLive()
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncNow()
+    }
+
+    window.addEventListener('focus', syncNow)
+    document.addEventListener('visibilitychange', onVisibility)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') syncNow()
+    }, 3000)
+
+    return () => {
+      window.removeEventListener('focus', syncNow)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.clearInterval(timer)
+    }
+  }, [user, refreshMcpLive])
 
   // Restore session on initial load
   useEffect(() => {

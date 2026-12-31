@@ -5,7 +5,6 @@ import {
   Building2,
   CalendarClock,
   Menu,
-  RotateCcw,
   Search,
   Settings,
   User,
@@ -31,8 +30,17 @@ interface TopbarProps {
 
 export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const navigate = useNavigate()
-  const { user, deals, contacts, followUps, activities, mcpConfig, settings, resetDemoData, logout } =
-    useCrm()
+  const {
+    user,
+    deals,
+    contacts,
+    followUps,
+    activities,
+    mcpConfig,
+    pendingConfirmations,
+    settings,
+    logout,
+  } = useCrm()
   const { toast } = useToast()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -113,6 +121,8 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
     searchResults.contacts.length > 0 ||
     searchResults.followUps.length > 0
 
+  const livePendingCount = Math.max(pendingConfirmations.length, mcpConfig.pendingConfirmationsCount)
+
   const navLinks = [
     { to: '/pipeline', label: 'Pipeline' },
     {
@@ -124,9 +134,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
     { to: '/contacts', label: 'Contacts' },
     {
       to: '/mcp-admin',
-      label: 'MCP Console',
+      label: 'Integrations',
       dot: mcpConfig.status === 'connected',
-      badge: mcpConfig.pendingConfirmationsCount > 0 ? mcpConfig.pendingConfirmationsCount : undefined,
+      badge: livePendingCount > 0 ? livePendingCount : undefined,
       badgeTone: 'amber' as const,
     },
     { to: '/settings', label: 'Settings' },
@@ -186,7 +196,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                     'h-1.5 w-1.5 rounded-full',
                     item.dot ? 'bg-[#6FCF97]' : 'bg-rail-muted/50'
                   )}
-                  title={item.dot ? 'MCP Server Online' : 'MCP Server Offline'}
+                  title={item.dot ? 'AI Integration Active' : 'AI Integration Paused'}
                 />
               )}
               {typeof item.badge === 'number' && (
@@ -450,28 +460,6 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               <Settings className="h-3.5 w-3.5 text-muted-foreground" />
               Workspace settings
             </DropdownMenuItem>
-            {user?.role === 'admin' && (
-              <DropdownMenuItem
-                onClick={async () => {
-                  try {
-                    await resetDemoData()
-                    toast({
-                      title: 'Demo dataset reset',
-                      description: 'Pipeline, contacts, follow-ups, and MCP config restored.',
-                    })
-                  } catch (err) {
-                    toast({
-                      title: 'Reset failed',
-                      description: err instanceof Error ? err.message : 'Unable to reset data.',
-                      variant: 'destructive',
-                    })
-                  }
-                }}
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
-                Reset demo data
-              </DropdownMenuItem>
-            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={async () => {

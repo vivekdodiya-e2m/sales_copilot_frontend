@@ -65,27 +65,27 @@ export function LoginPage() {
             </span>
           </div>
           <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-rail-muted">
-            Agency Revenue Desk · MCP 2025-03-26
+            Agency Revenue Workspace
           </span>
         </div>
 
         <div className="my-10 lg:my-0 max-w-xl space-y-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7ED1AE]">
-            Forest &amp; Sand Deal Workbench
+            B2B Agency Sales CRM
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.06] tracking-[-0.035em] text-rail-foreground">
             Pipeline visibility without CRM clutter.
           </h1>
           <p className="text-sm text-rail-muted leading-relaxed max-w-md">
-            Compact opportunity ledgers, editorial pre-call briefs, Groq follow-up extraction,
-            and live Streamable HTTP MCP tools — all behind strict human confirmation gates.
+            Track agency opportunities across every stage, generate grounded pre-call briefs, and
+            turn call notes into scheduled follow-ups with team approval.
           </p>
 
-          {/* Architectural Pipeline Spectrum Preview */}
+          {/* Pipeline Overview Preview */}
           <div className="rounded-sm border border-rail-border bg-white/[0.03] p-4 space-y-3">
             <div className="flex items-center justify-between font-mono text-[10.5px] text-rail-muted">
-              <span>STAGE DISTRIBUTION SPECIMEN</span>
-              <span className="text-[#7ED1AE]">6 STAGES · PGVECTOR INDEXED</span>
+              <span>PIPELINE STAGES</span>
+              <span className="text-[#7ED1AE]">LEAD TO CLOSED</span>
             </div>
             <div className="flex h-2.5 w-full overflow-hidden rounded-[2px] gap-[2px]">
               <div className="bg-[#9E9484]" style={{ width: '16%' }} />
@@ -109,42 +109,42 @@ export function LoginPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-rail-border pt-6 text-xs">
           <div className="space-y-1">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
-              01 · pgvector
+              01 · Smart Discovery
             </p>
-            <p className="font-semibold text-rail-foreground">Hybrid Retrieval</p>
+            <p className="font-semibold text-rail-foreground">Instant Context</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              Semantic deal search with duplicate contact disambiguation.
+              Search across deals, notes, and contacts with clear agency separation.
             </p>
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
-              02 · Groq AI
+              02 · Call Intelligence
             </p>
-            <p className="font-semibold text-rail-foreground">openai/gpt-oss-20b</p>
+            <p className="font-semibold text-rail-foreground">Briefs &amp; Next Steps</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              Validated JSON extraction staged before any DB write.
+              Turn plain-English call notes into reviewable follow-ups and due dates.
             </p>
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7ED1AE]">
-              03 · MCP Server
+              03 · Connected AI
             </p>
-            <p className="font-semibold text-rail-foreground">Streamable HTTP</p>
+            <p className="font-semibold text-rail-foreground">Claude &amp; MCP Ready</p>
             <p className="text-[11px] text-rail-muted leading-relaxed">
-              SHA-256 Bearer tokens, tool switches, and review queues.
+              Scoped tokens, permission toggles, and human approval before any write.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Right 5 columns: Warm Sand Linen Sign-in Desk */}
+      {/* Right 5 columns: Sign-in Desk */}
       <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-5 lg:px-14 bg-background">
         <div className="mx-auto w-full max-w-sm space-y-7">
           <div className="space-y-1.5">
             <p className="ledger-label">Workspace Sign-In</p>
             <h2 className="editorial-heading text-3xl leading-tight">Enter Deal Desk</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              FastAPI JWT session authentication backed by PostgreSQL.
+              Sign in to manage your agency pipeline, call notes, and follow-ups.
             </p>
           </div>
 

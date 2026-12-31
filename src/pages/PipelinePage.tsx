@@ -302,7 +302,7 @@ export function PipelinePage() {
       await moveDealStage(pendingStageMove.deal.id, targetStage, reason)
       toast({
         title: `Moved ${pendingStageMove.deal.agencyName} to ${STAGE_LABELS[targetStage]}`,
-        description: 'Stage transition confirmed and recorded in PostgreSQL.',
+        description: 'Stage transition confirmed and saved.',
         variant: targetStage === 'won' ? 'success' : 'default',
       })
       setPendingStageMove(null)
@@ -354,7 +354,7 @@ export function PipelinePage() {
       })
       toast({
         title: `Created ${created.agencyName} (${created.id})`,
-        description: 'Deal saved to PostgreSQL with pgvector search embedding.',
+        description: 'Opportunity added to your pipeline.',
         variant: 'success',
       })
     } catch (err) {
@@ -546,12 +546,12 @@ export function PipelinePage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search agency, contact, or semantic topic…"
+                placeholder="Search agencies, contacts, or topics…"
                 className="h-8 pl-8 pr-7 text-xs bg-card"
               />
               {search.trim() && (
                 <span
-                  title="Hybrid pgvector semantic + SQL search active"
+                  title="Smart search active"
                   className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-primary"
                 >
                   <Sparkles className="h-3 w-3" />
@@ -1131,7 +1131,7 @@ export function PipelinePage() {
           <DialogHeader>
             <DialogTitle>Create agency deal</DialogTitle>
             <DialogDescription className="text-xs">
-              Add a new agency opportunity and primary stakeholder to your PostgreSQL pipeline.
+              Add a new agency opportunity and primary stakeholder to your pipeline.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
