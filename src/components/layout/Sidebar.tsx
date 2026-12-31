@@ -4,7 +4,6 @@ import {
   Cpu,
   Kanban,
   LogOut,
-  RotateCcw,
   Settings,
   Users,
 } from 'lucide-react'
@@ -18,7 +17,7 @@ interface SidebarProps {
 
 /** Mobile navigation drawer rendered inside Sheet on viewports < lg. */
 export function Sidebar({ onNavigate }: SidebarProps) {
-  const { user, followUps, mcpConfig, settings, resetDemoData, logout } = useCrm()
+  const { user, followUps, mcpConfig, settings, logout } = useCrm()
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -32,30 +31,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
     { to: '/contacts', label: 'Contacts', icon: Users },
     {
       to: '/mcp-admin',
-      label: 'MCP Console',
+      label: 'Integrations',
       icon: Cpu,
       statusConnected: mcpConfig.status === 'connected',
     },
     { to: '/settings', label: 'Settings', icon: Settings },
   ]
-
-  const handleReset = async () => {
-    try {
-      await resetDemoData()
-      toast({
-        title: 'Demo dataset restored',
-        description: 'PostgreSQL seed dataset has been reset.',
-        variant: 'success',
-      })
-      onNavigate?.()
-    } catch (err) {
-      toast({
-        title: 'Reset failed',
-        description: err instanceof Error ? err.message : 'Unable to reset demo data.',
-        variant: 'destructive',
-      })
-    }
-  }
 
   const handleLogout = async () => {
     await logout()
@@ -122,16 +103,6 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {user?.role === 'admin' && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-rail-border px-2.5 py-1.5 text-xs text-rail-muted hover:bg-white/10 hover:text-rail-foreground"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset demo
-            </button>
-          )}
           <button
             type="button"
             onClick={() => {

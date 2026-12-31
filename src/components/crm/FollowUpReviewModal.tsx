@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 
 interface FollowUpReviewModalProps {
   open: boolean
@@ -25,11 +24,6 @@ interface FollowUpReviewModalProps {
   noteContent: string
   initialItems: ExtractedActionItem[]
   source?: 'manual' | 'mcp_claude'
-  extractionMode?: 'groq' | 'fallback'
-  modelName?: string
-  latencyMs?: number
-  estimatedCostUsd?: number
-  warning?: string | null
   saving?: boolean
   onConfirm: (items: ExtractedActionItem[]) => void | Promise<void>
   onCancel: () => void
@@ -44,11 +38,6 @@ export function FollowUpReviewModal({
   noteContent,
   initialItems,
   source = 'manual',
-  extractionMode = 'groq',
-  modelName,
-  latencyMs,
-  estimatedCostUsd,
-  warning,
   saving = false,
   onConfirm,
   onCancel,
@@ -98,47 +87,19 @@ export function FollowUpReviewModal({
               )}
             </div>
             <div>
-              <DialogTitle>Review extracted follow-ups before saving</DialogTitle>
+              <DialogTitle>Review suggested follow-ups</DialogTitle>
               <DialogDescription className="text-xs mt-0.5">
-                {agencyName} ({dealId}) — verify or edit suggested tasks before persisting to
-                PostgreSQL.
+                {agencyName} ({dealId}) — confirm or edit suggested follow-ups before saving.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-          {/* Guardrail & provenance notice */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/70 px-3 py-2 text-xs text-[#6E3E0B]">
-            <span>
-              <strong>Human review required:</strong> Neither the note nor follow-ups are persisted
-              until you click <strong>Confirm and Save</strong>.
-            </span>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Badge
-                variant={extractionMode === 'groq' ? 'default' : 'warning'}
-                className="text-[10px]"
-              >
-                {extractionMode === 'groq'
-                  ? `Groq · ${modelName || 'openai/gpt-oss-20b'}`
-                  : 'Validated Fallback'}
-              </Badge>
-              {typeof latencyMs === 'number' && latencyMs > 0 && (
-                <span className="font-mono text-[10px] text-[#8A4F0F]">{latencyMs}ms</span>
-              )}
-              {typeof estimatedCostUsd === 'number' && estimatedCostUsd > 0 && (
-                <span className="font-mono text-[10px] text-[#8A4F0F]">
-                  ${estimatedCostUsd.toFixed(5)}
-                </span>
-              )}
-            </div>
+          <div className="rounded-sm border border-[#E8CBA0] border-l-[3px] border-l-[#B46914] bg-[#FCF3E3]/70 px-3 py-2 text-xs text-[#6E3E0B]">
+            <strong>Review before saving:</strong> Neither the note nor follow-ups are added to the
+            deal until you click <strong>Confirm and Save</strong>.
           </div>
-
-          {warning && (
-            <div className="rounded-sm border border-border bg-surface-recessed/70 px-3 py-2 text-[11px] text-muted-foreground">
-              {warning}
-            </div>
-          )}
 
           {/* Original note preview */}
           <div className="rounded-sm border border-border bg-background/70 p-3">

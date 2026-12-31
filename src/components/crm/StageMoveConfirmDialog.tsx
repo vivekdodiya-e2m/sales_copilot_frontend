@@ -139,8 +139,8 @@ export function StageMoveConfirmDialog({
           <span>
             This will move <strong className="text-foreground">{deal.agencyName}</strong> from{' '}
             {STAGE_LABELS[deal.stage]} to{' '}
-            <strong className="text-foreground">{STAGE_LABELS[targetStage]}</strong> and save to
-            PostgreSQL.
+            <strong className="text-foreground">{STAGE_LABELS[targetStage]}</strong> across your
+            pipeline.
           </span>
         </div>
 

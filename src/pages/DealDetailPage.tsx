@@ -326,11 +326,6 @@ export function DealDetailPage() {
     }
   }
 
-  const sampleNotes = [
-    `Spoke with ${primaryContact?.name ?? 'the team'} at ${deal.agencyName}. They reviewed seat pricing and asked us to send the updated MSA redlines tomorrow and schedule a technical onboarding review next Tuesday.`,
-    `Quick check-in with ${primaryContact?.name ?? 'contact'}. Procurement approved the budget tier; need to confirm annual invoice terms by Friday and share MCP security docs in 3 days.`,
-  ]
-
   const followUpDiff = deal.nextFollowUpDate ? getDaysDiffFromToday(deal.nextFollowUpDate) : null
   const stageIdx = getStageProgressIndex(deal.stage)
   const latestNote = dealNotes[0]
@@ -558,9 +553,7 @@ export function DealDetailPage() {
                     AI Pre-Call Executive Brief
                   </span>
                   <Badge variant="outline" className="bg-card text-[10px]">
-                    {briefResult.ai_insights.mode === 'groq'
-                      ? `Groq · ${briefResult.ai_insights.model}`
-                      : 'Deterministic Synthesis'}
+                    AI Brief
                   </Badge>
                 </div>
                 <button
@@ -801,7 +794,7 @@ export function DealDetailPage() {
             </section>
           </aside>
 
-          {/* Right 8 cols: Call Notes Journal & Groq AI Extraction */}
+          {/* Right 8 cols: Call Notes Journal */}
           <section className="space-y-5 lg:col-span-8">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3.5">
               <div>
@@ -829,38 +822,24 @@ export function DealDetailPage() {
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs font-bold text-foreground">
-                      Log call note with Groq AI follow-up extraction
+                      Log call note
                     </span>
                   </div>
                   <Badge variant="outline" className="text-[10px]">
-                    Human review before save
+                    AI follow-up extraction
                   </Badge>
                 </div>
 
                 <Textarea
                   value={noteDraft}
                   onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder={`Enter plain-English call notes for ${deal.agencyName}…`}
+                  placeholder={`Write or paste call notes for ${deal.agencyName}…`}
                   className="min-h-[108px] text-xs leading-relaxed"
                 />
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="ledger-label mr-1">Sample:</span>
-                  {sampleNotes.map((sample, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setNoteDraft(sample)}
-                      className="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
-                    >
-                      Use example {idx + 1}
-                    </button>
-                  ))}
-                </div>
-
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
                   <p className="text-[11px] text-muted-foreground">
-                    Extracted follow-ups open in a review modal prior to PostgreSQL write.
+                    Suggested follow-ups open for your review before saving.
                   </p>
                   <div className="flex items-center gap-2">
                     <Button
@@ -966,11 +945,6 @@ export function DealDetailPage() {
         defaultOwner={deal.owner}
         noteContent={noteDraft}
         initialItems={extractionResult?.extractedItems ?? []}
-        extractionMode={extractionResult?.extractionMode}
-        modelName={extractionResult?.model}
-        latencyMs={extractionResult?.latencyMs}
-        estimatedCostUsd={extractionResult?.estimatedCostUsd}
-        warning={extractionResult?.warning}
         saving={savingNote}
         source="manual"
         onConfirm={handleConfirmNote}
@@ -1012,7 +986,7 @@ export function DealDetailPage() {
           <DialogHeader>
             <DialogTitle>Edit agency deal</DialogTitle>
             <DialogDescription className="text-xs">
-              Update opportunity details for {deal.id} in PostgreSQL.
+              Update opportunity details for {deal.id}.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">

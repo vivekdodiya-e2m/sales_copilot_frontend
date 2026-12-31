@@ -9,7 +9,6 @@ import {
   Loader2,
   RefreshCw,
   Shield,
-  Terminal,
 } from 'lucide-react'
 import { useCrm } from '@/context/CrmContext'
 import { useToast } from '@/components/ui/toast'
@@ -46,11 +45,9 @@ export function McpConnectionConfig() {
       setCopiedField(field)
       setTimeout(() => setCopiedField(null), 1800)
       toast({
-        title: field === 'token' ? 'MCP Bearer token copied' : 'MCP endpoint URL copied',
+        title: field === 'token' ? 'Access token copied' : 'Connector URL copied',
         description:
-          field === 'token'
-            ? 'Copied Bearer token to clipboard.'
-            : mcpConfig.endpointUrl,
+          field === 'token' ? 'Copied access token to clipboard.' : mcpConfig.endpointUrl,
       })
     } catch {
       // Clipboard blocked in restricted browser contexts
@@ -60,11 +57,11 @@ export function McpConnectionConfig() {
   const handleGenerateToken = async () => {
     setTokenBusy(true)
     try {
-      const created = await generateMcpToken()
+      await generateMcpToken()
       setShowRawToken(true)
       toast({
-        title: 'MCP API token generated',
-        description: created.warning,
+        title: 'Access token created',
+        description: 'Copy this secret now — it will only be shown once.',
         variant: 'success',
       })
     } catch (err) {
@@ -81,12 +78,12 @@ export function McpConnectionConfig() {
   const handleConfirmRegenerate = async () => {
     setTokenBusy(true)
     try {
-      const created = await regenerateMcpToken()
+      await regenerateMcpToken()
       setRegenModalOpen(false)
       setShowRawToken(true)
       toast({
-        title: 'MCP API token rotated',
-        description: created.warning,
+        title: 'Access token rotated',
+        description: 'Previous tokens were revoked. Update your connected client with the new token.',
         variant: 'warning',
       })
     } catch (err) {
@@ -103,16 +100,22 @@ export function McpConnectionConfig() {
   const tokenForSnippet =
     embedRealTokenInSnippet && lastIssuedRawMcpToken
       ? lastIssuedRawMcpToken
-      : '<SALESPILOT_MCP_BEARER_TOKEN>'
+      : '<YOUR_SALESPILOT_ACCESS_TOKEN>'
 
   const claudeDesktopConfig = JSON.stringify(
     {
       mcpServers: {
         salespilot: {
-          transport: 'streamable-http',
-          url: mcpConfig.endpointUrl,
-          headers: {
-            Authorization: `Bearer ${tokenForSnippet}`,
+          command: 'npx',
+          args: [
+            '-y',
+            'mcp-remote',
+            mcpConfig.endpointUrl,
+            '--header',
+            'Authorization:${AUTH_HEADER}',
+          ],
+          env: {
+            AUTH_HEADER: `Bearer ${tokenForSnippet}`,
           },
         },
       },
@@ -121,47 +124,24 @@ export function McpConnectionConfig() {
     2
   )
 
-  const genericClientConfig = JSON.stringify(
-    {
-      name: 'SalesPilot MCP Server',
-      protocol: 'mcp',
-      transport: 'streamable-http',
-      endpoint: mcpConfig.endpointUrl,
-      auth: {
-        type: 'bearer',
-        header: 'Authorization',
-        value: `Bearer ${tokenForSnippet}`,
-      },
-      tools: ['search_deals', 'get_pre_call_brief', 'log_call_note', 'list_due_followups'],
-    },
-    null,
-    2
-  )
-
-  const curlCheckSnippet = `curl -X POST ${mcpConfig.endpointUrl} \\
-  -H "Content-Type: application/json" \\
-  -H "Accept: application/json, text/event-stream" \\
-  -H "Authorization: Bearer ${tokenForSnippet}" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`
-
   const displayedTokenValue =
     lastIssuedRawMcpToken && showRawToken ? lastIssuedRawMcpToken : mcpConfig.tokenMasked
 
   return (
     <div className="space-y-5">
-      {/* Section B: Connection Configuration & Credentials */}
+      {/* Connector URL & Access Token */}
       <Card>
         <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Connection configuration &amp; credentials</CardTitle>
+              <CardTitle>Connector URL &amp; access tokens</CardTitle>
               <CardDescription className="mt-1">
-                Live Streamable HTTP MCP endpoint and SHA-256 hashed Bearer tokens stored in
-                PostgreSQL.
+                Use this endpoint and access token to connect Claude or any MCP-compatible
+                assistant to your workspace.
               </CardDescription>
             </div>
-            <Badge variant="success" className="font-mono text-[11px]">
-              Streamable HTTP · Live
+            <Badge variant={mcpConfig.status === 'connected' ? 'success' : 'muted'} className="text-[11px]">
+              {mcpConfig.status === 'connected' ? 'Active' : 'Paused'}
             </Badge>
           </div>
         </CardHeader>
@@ -169,7 +149,9 @@ export function McpConnectionConfig() {
         <CardContent className="p-5 space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="mcp-url" className="ledger-label">MCP Server URL</Label>
+              <Label htmlFor="mcp-url" className="ledger-label">
+                Server URL
+              </Label>
               <div className="flex items-center gap-2">
                 <Input
                   id="mcp-url"
@@ -195,7 +177,7 @@ export function McpConnectionConfig() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="ledger-label">Authentication method</Label>
+              <Label className="ledger-label">Authentication</Label>
               <div className="flex h-9 items-center justify-between rounded-sm border border-border bg-surface-recessed/70 px-3 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                   <Shield className="h-3.5 w-3.5 text-primary" />
@@ -219,12 +201,14 @@ export function McpConnectionConfig() {
                     {mcpConfig.tokenCreatedAt
                       ? `Latest token issued ${formatDate(mcpConfig.tokenCreatedAt)}`
                       : 'No token issued yet'}
-                    {' · '}only SHA-256 hashes are persisted server-side
+                    {mcpConfig.tokenLastUsedAt
+                      ? ` · Last used ${new Date(mcpConfig.tokenLastUsedAt).toLocaleString()}`
+                      : ''}
                   </p>
                 </div>
               </div>
               <Badge variant={lastIssuedRawMcpToken ? 'warning' : 'outline'} className="text-[10px]">
-                {lastIssuedRawMcpToken ? 'Copy new secret now' : `${mcpConfig.activeTokenCount} active`}
+                {lastIssuedRawMcpToken ? 'Copy secret now' : `${mcpConfig.activeTokenCount} active`}
               </Badge>
             </div>
 
@@ -234,14 +218,14 @@ export function McpConnectionConfig() {
                   readOnly
                   value={displayedTokenValue}
                   className="font-mono text-xs bg-card pr-10"
-                  aria-label="MCP API access token"
+                  aria-label="MCP access token"
                 />
                 {lastIssuedRawMcpToken && (
                   <button
                     type="button"
                     onClick={() => setShowRawToken((v) => !v)}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-                    title={showRawToken ? 'Hide token' : 'Reveal newly issued token'}
+                    title={showRawToken ? 'Hide token' : 'Reveal token'}
                   >
                     {showRawToken ? (
                       <EyeOff className="h-3.5 w-3.5" />
@@ -282,7 +266,7 @@ export function McpConnectionConfig() {
                   ) : (
                     <KeyRound className="h-3.5 w-3.5" />
                   )}
-                  Generate API Token
+                  Generate token
                 </Button>
                 <Button
                   type="button"
@@ -293,7 +277,7 @@ export function McpConnectionConfig() {
                   onClick={() => setRegenModalOpen(true)}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Regenerate token
+                  Rotate token
                 </Button>
               </div>
             </div>
@@ -301,15 +285,14 @@ export function McpConnectionConfig() {
         </CardContent>
       </Card>
 
-      {/* Section D: Client Connection & Setup Guides */}
+      {/* Setup Guide */}
       <Card>
         <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Client connection &amp; setup guides</CardTitle>
+              <CardTitle>Connect Claude</CardTitle>
               <CardDescription className="mt-1">
-                Connect Claude Desktop, MCP Inspector, or any Streamable HTTP MCP client directly
-                to your FastAPI server.
+                Add SalesPilot to Claude using Custom Connectors or Claude Desktop config.
               </CardDescription>
             </div>
             {lastIssuedRawMcpToken && (
@@ -320,54 +303,55 @@ export function McpConnectionConfig() {
                   onChange={(e) => setEmbedRealTokenInSnippet(e.target.checked)}
                   className="rounded-sm border-border-strong text-primary focus:ring-primary"
                 />
-                Include newly generated token in snippets
+                Include generated token in snippet
               </label>
             )}
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 space-y-5">
-          <Tabs defaultValue="claude-desktop">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <TabsList>
-                <TabsTrigger value="claude-desktop">Claude Desktop</TabsTrigger>
-                <TabsTrigger value="generic-client">Other MCP-Compatible Clients</TabsTrigger>
-              </TabsList>
+        <CardContent className="p-5">
+          <Tabs defaultValue="connector">
+            <TabsList>
+              <TabsTrigger value="connector">Claude Custom Connector</TabsTrigger>
+              <TabsTrigger value="desktop-config">Claude Desktop Config</TabsTrigger>
+            </TabsList>
 
-              <div className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-recessed/70 px-2.5 py-1 text-[11px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1B6B46]" />
-                Last MCP token use:{' '}
-                <strong className="text-foreground">
-                  {mcpConfig.tokenLastUsedAt
-                    ? new Date(mcpConfig.tokenLastUsedAt).toLocaleString()
-                    : 'Ready for first client call'}
-                </strong>
-              </div>
-            </div>
+            <TabsContent value="connector" className="pt-4">
+              <ol className="space-y-2.5 text-xs text-muted-foreground list-decimal pl-4 leading-relaxed max-w-2xl">
+                <li>
+                  Click <strong className="text-foreground">Generate token</strong> above and copy
+                  your access token.
+                </li>
+                <li>
+                  In Claude, open <strong className="text-foreground">Settings → Connectors → Add custom connector</strong>.
+                </li>
+                <li>
+                  Paste your <strong className="text-foreground">Server URL</strong> (
+                  <code className="font-mono text-[11px] text-foreground">{mcpConfig.endpointUrl}</code>
+                  ) and supply your Bearer token header.
+                </li>
+                <li>
+                  Ask Claude to search agency deals, prepare pre-call briefs, or draft call notes.
+                  Any submitted call note will appear under{' '}
+                  <strong className="text-foreground">Pending Approvals</strong> for your review.
+                </li>
+              </ol>
+            </TabsContent>
 
-            <TabsContent value="claude-desktop" className="space-y-4">
+            <TabsContent value="desktop-config" className="pt-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="lg:col-span-5 space-y-3">
-                  <h4 className="text-xs font-semibold text-foreground">Connect Claude Desktop</h4>
-                  <ol className="space-y-2.5 text-xs text-muted-foreground list-decimal pl-4 leading-relaxed">
-                    <li>
-                      Click <strong className="text-foreground">Generate API Token</strong> above and copy your newly issued
-                      Bearer token.
-                    </li>
+                <div className="lg:col-span-5 space-y-2.5">
+                  <h4 className="text-xs font-semibold text-foreground">Desktop configuration</h4>
+                  <ol className="space-y-2 text-xs text-muted-foreground list-decimal pl-4 leading-relaxed">
                     <li>
                       Open Claude Desktop →{' '}
                       <strong className="text-foreground">Settings → Developer → Edit Config</strong>.
                     </li>
                     <li>
-                      Paste the <code className="font-mono text-[11px] text-foreground">salespilot</code> config
-                      into <code className="font-mono text-[11px] text-foreground">claude_desktop_config.json</code>{' '}
-                      and restart Claude Desktop.
+                      Add the <code className="font-mono text-[11px] text-foreground">salespilot</code>{' '}
+                      entry shown on the right and paste your access token.
                     </li>
-                    <li>
-                      Verify all 4 tools appear in Claude&apos;s tool picker. Any call to{' '}
-                      <code className="font-mono text-[11px] text-foreground">log_call_note</code> stages a pending
-                      confirmation for review in this console.
-                    </li>
+                    <li>Quit and relaunch Claude Desktop to enable SalesPilot tools.</li>
                   </ol>
                 </div>
 
@@ -380,53 +364,11 @@ export function McpConnectionConfig() {
                 </div>
               </div>
             </TabsContent>
-
-            <TabsContent value="generic-client" className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="lg:col-span-5 space-y-3">
-                  <h4 className="text-xs font-semibold text-foreground">
-                    Generic MCP-compatible clients
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Any MCP client supporting{' '}
-                    <strong className="text-foreground">Streamable HTTP (2025-03-26)</strong> can
-                    call <code className="font-mono text-foreground">/mcp</code> directly with JSON-RPC 2.0
-                    envelopes and Bearer auth.
-                  </p>
-                  <div className="rounded-sm border border-border bg-surface-recessed/70 p-3 space-y-2 text-[11px] text-muted-foreground">
-                    <p className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                      <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
-                      Required HTTP headers
-                    </p>
-                    <p className="font-mono text-[11px] text-foreground/85">
-                      Authorization: Bearer &lt;token&gt;
-                      <br />
-                      Content-Type: application/json
-                      <br />
-                      Accept: application/json, text/event-stream
-                    </p>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7 space-y-3">
-                  <CodeBlock
-                    title="mcp-client-config.json"
-                    language="JSON"
-                    code={genericClientConfig}
-                  />
-                  <CodeBlock
-                    title="Live discovery check (tools/list)"
-                    language="cURL"
-                    code={curlCheckSnippet}
-                  />
-                </div>
-              </div>
-            </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
 
-      {/* Warning Modal before Regenerating API Token */}
+      {/* Rotate Token Confirmation Dialog */}
       <Dialog open={regenModalOpen} onOpenChange={setRegenModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -435,18 +377,17 @@ export function McpConnectionConfig() {
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div>
-                <DialogTitle>Regenerate MCP API token?</DialogTitle>
+                <DialogTitle>Rotate access token?</DialogTitle>
                 <DialogDescription className="text-xs mt-0.5">
-                  This immediately revokes all existing active MCP tokens in PostgreSQL.
+                  This immediately revokes all existing active tokens for this workspace.
                 </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
           <div className="rounded-sm border border-[#E8CBA0] bg-[#FCF3E3]/70 p-3 text-xs text-[#6E3E0B] leading-relaxed">
-            Any connected <strong>Claude Desktop</strong> or external MCP client using an older
-            Bearer token will receive <code className="font-mono">401 Unauthorized</code> until
-            updated with the newly generated secret.
+            Connected assistants using an older token will lose access until updated with the newly
+            generated secret.
           </div>
 
           <DialogFooter className="gap-2 sm:gap-2">
@@ -460,7 +401,7 @@ export function McpConnectionConfig() {
                   Rotating…
                 </>
               ) : (
-                'Revoke & Regenerate'
+                'Revoke & Rotate'
               )}
             </Button>
           </DialogFooter>
