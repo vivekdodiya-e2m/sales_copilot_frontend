@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { AlertCircle, Inbox, RefreshCw } from 'lucide-react'
+import { AlertCircle, ArrowRight, Inbox, RefreshCw } from 'lucide-react'
 import { useCrm } from '@/context/CrmContext'
 import { useToast } from '@/components/ui/toast'
-import type { ExtractedActionItem } from '@/types/crm'
+import { STAGE_LABELS, type DealStage, type ExtractedActionItem } from '@/types/crm'
 import type { PendingConfirmation } from '@/types/mcp'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { FollowUpReviewModal } from '@/components/crm/FollowUpReviewModal'
+import { StageMoveConfirmDialog } from '@/components/crm/StageMoveConfirmDialog'
+import { StageBadge } from '@/components/crm/StageBadge'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 
@@ -26,6 +28,7 @@ export function AppLayout() {
     getDealById,
     getContactById,
     confirmAndSaveNote,
+    confirmPendingStageChange,
     cancelPendingConfirmation,
     refreshData,
   } = useCrm()
@@ -46,9 +49,17 @@ export function AppLayout() {
 
     for (const item of pendingConfirmations) {
       if (!seenIdsRef.current.has(item.id)) {
+        const isStage = item.kind === 'stage_change'
+        const targetLabel = item.payload.proposedStage
+          ? STAGE_LABELS[item.payload.proposedStage]
+          : 'Closed'
         toast({
-          title: `New approval request · ${item.agencyName || item.dealId}`,
-          description: `${item.id} (${item.dealId}) is ready to review at the top of your screen.`,
+          title: isStage
+            ? `Stage change approval · ${item.agencyName || item.dealId}`
+            : `New approval request · ${item.agencyName || item.dealId}`,
+          description: isStage
+            ? `${item.id}: Request to mark ${item.dealId} as ${targetLabel}.`
+            : `${item.id} (${item.dealId}) is ready to review at the top of your screen.`,
           variant: 'warning',
         })
       }
@@ -62,6 +73,7 @@ export function AppLayout() {
 
   const activeDeal = activeApproval ? getDealById(activeApproval.dealId) : undefined
   const activeContact = activeDeal ? getContactById(activeDeal.primaryContactId) : undefined
+  const latestIsStageChange = latestPending?.kind === 'stage_change'
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground">
@@ -109,7 +121,9 @@ export function AppLayout() {
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#5C3408]">Approval requested:</span>
+                <span className="font-semibold text-[#5C3408]">
+                  {latestIsStageChange ? 'Close deal approval:' : 'Approval requested:'}
+                </span>
                 <span className="font-semibold text-foreground truncate">
                   {latestPending.agencyName || latestPending.dealId}
                 </span>
@@ -119,11 +133,34 @@ export function AppLayout() {
                 <span className="font-mono text-[10.5px] text-[#7A470E]">
                   ({latestPending.dealId})
                 </span>
+                {latestIsStageChange &&
+                  latestPending.payload.currentStage &&
+                  latestPending.payload.proposedStage && (
+                    <span className="inline-flex items-center gap-1 ml-1">
+                      <StageBadge
+                        stage={latestPending.payload.currentStage}
+                        className="px-1.5 py-0 text-[10px]"
+                      />
+                      <ArrowRight className="h-3 w-3 text-[#8A4F0F]" />
+                      <StageBadge
+                        stage={latestPending.payload.proposedStage}
+                        className="px-1.5 py-0 text-[10px]"
+                      />
+                    </span>
+                  )}
               </div>
-              {latestPending.payload.noteContent && (
-                <p className="text-[11px] text-[#7A470E] line-clamp-1">
-                  {latestPending.payload.noteContent}
-                </p>
+              {latestIsStageChange ? (
+                latestPending.payload.closedReason && (
+                  <p className="text-[11px] text-[#7A470E] line-clamp-1">
+                    {latestPending.payload.closedReason}
+                  </p>
+                )
+              ) : (
+                latestPending.payload.noteContent && (
+                  <p className="text-[11px] text-[#7A470E] line-clamp-1">
+                    {latestPending.payload.noteContent}
+                  </p>
+                )
               )}
             </div>
           </div>
@@ -139,7 +176,7 @@ export function AppLayout() {
               onClick={async () => {
                 await cancelPendingConfirmation(latestPending.id)
                 toast({
-                  title: 'Submission dismissed',
+                  title: 'Request dismissed',
                   description: `${latestPending.id} discarded without modifying the deal.`,
                 })
               }}
@@ -200,10 +237,10 @@ export function AppLayout() {
         )}
       </main>
 
-      {/* Inline Review Modal triggered from the Global Approval Bar */}
-      {activeApproval && (
+      {/* Inline Call-Note Review Modal triggered from Global Approval Bar */}
+      {activeApproval && activeApproval.kind === 'call_note' && (
         <FollowUpReviewModal
-          open={Boolean(activeApproval)}
+          open={true}
           agencyName={activeApproval.agencyName || activeApproval.dealId}
           dealId={activeApproval.dealId}
           primaryContactName={activeContact?.name ?? 'Primary Contact'}
@@ -239,6 +276,39 @@ export function AppLayout() {
             }
           }}
           onCancel={() => setActiveApproval(null)}
+        />
+      )}
+
+      {/* Inline Stage-Change Approval Modal triggered from Global Approval Bar */}
+      {activeApproval && activeApproval.kind === 'stage_change' && activeDeal && (
+        <StageMoveConfirmDialog
+          open={true}
+          deal={activeDeal}
+          targetStage={(activeApproval.payload.proposedStage as DealStage) ?? 'won'}
+          initialReason={activeApproval.payload.closedReason ?? ''}
+          initiatedByAssistant={true}
+          saving={savingApproval}
+          onCancel={() => setActiveApproval(null)}
+          onConfirm={async (finalStage, reason) => {
+            setSavingApproval(true)
+            try {
+              await confirmPendingStageChange(activeApproval.id, finalStage, reason)
+              setActiveApproval(null)
+              toast({
+                title: `${activeDeal.agencyName} marked as ${STAGE_LABELS[finalStage]}`,
+                description: 'Stage change approved and saved.',
+                variant: finalStage === 'won' ? 'success' : 'default',
+              })
+            } catch (err) {
+              toast({
+                title: 'Approval failed',
+                description: err instanceof Error ? err.message : 'Unable to update deal stage.',
+                variant: 'destructive',
+              })
+            } finally {
+              setSavingApproval(false)
+            }
+          }}
         />
       )}
     </div>

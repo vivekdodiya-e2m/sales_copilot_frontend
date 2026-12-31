@@ -1,10 +1,11 @@
-import type { ExtractedActionItem } from './crm'
+import type { DealStage, ExtractedActionItem } from './crm'
 
 export type McpToolName =
   | 'search_deals'
   | 'get_pre_call_brief'
   | 'log_call_note'
   | 'list_due_followups'
+  | 'update_deal_stage'
 
 export interface McpToolParameter {
   name: string
@@ -63,6 +64,10 @@ export interface PendingConfirmation {
     agencyName?: string
     noteContent?: string
     extractedItems?: ExtractedActionItem[]
+    currentStage?: DealStage
+    proposedStage?: DealStage
+    dealValue?: number
+    closedReason?: string
   }
   createdBy: string
   createdAt: string

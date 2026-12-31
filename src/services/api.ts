@@ -296,6 +296,17 @@ export const api = {
     }),
   listPendingConfirmations: () =>
     apiFetch<PendingConfirmation[]>('/v1/mcp/confirmations'),
+  confirmPendingStageChange: (
+    confirmationId: string,
+    payload: { stage?: DealStage; closedReason?: string }
+  ) =>
+    apiFetch<{ confirmationId: string; deal: Deal }>(
+      `/v1/mcp/confirmations/${encodeURIComponent(confirmationId)}/confirm-stage`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
   cancelPendingConfirmation: (confirmationId: string) =>
     apiFetch<{ id: string; status: string; persisted: boolean }>(
       `/v1/mcp/confirmations/${encodeURIComponent(confirmationId)}/cancel`,
